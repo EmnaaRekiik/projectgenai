@@ -1,0 +1,39 @@
+{
+  "generated_at_utc": "2026-11-25T02:56:37+00:00",
+  "dataset_sha256": "3c5cf2e7b91f6723add30d0898a815922646f30d1810d4b92f84537991c0c362",
+  "scenario_count": 60,
+  "case_count": 72,
+  "model_names": [
+    "mistral:latest"
+  ],
+  "language_counts": {
+    "fr": 18,
+    "derja": 18,
+    "arabizi": 18,
+    "mixed": 18
+  },
+  "category_counts": {
+    "welcome": 8,
+    "intent": 10,
+    "profiling": 8,
+    "orientation": 8,
+    "reliability": 8,
+    "boundaries": 6,
+    "memory": 24
+  },
+  "auto_status_counts": {
+    "ERROR": 40,
+    "REVIEW": 20,
+    "SKIPPED": 11,
+    "PASS": 1
+  },
+  "automatic_anchor_accuracy": 1.0,
+  "latency_seconds_median": 34.75,
+  "latency_seconds_p95_nearest_rank": 44.58,
+  "cleanup_warnings": [],
+  "limitations": [
+    "Auto PASS is only lexical anchor matching, not factual or dialectal correctness.",
+    "Open-ended responses require manual review (0-3 rubric).",
+    "Comparisons require same dataset fingerprint and compatible inference settings."
+  ]
+}
