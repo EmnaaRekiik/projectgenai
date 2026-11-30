@@ -182,6 +182,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     prep.add_argument("--seed", type=int, default=2026)
     prep.add_argument("--delimiter", default=";", help="';' for Excel in French, ',' otherwise")
+    prep.add_argument(
+        "--force", action="store_true", help="overwrite an existing blind_review.csv (backup kept)"
+    )
     mrg = sub.add_parser("merge")
     mrg.add_argument("--results-dir", type=Path, default=Path("evaluation/results"))
     mrg.add_argument("--file", type=Path, help="filled CSV (default: results/blind_review.csv)")

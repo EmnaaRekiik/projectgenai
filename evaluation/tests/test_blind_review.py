@@ -107,10 +107,17 @@ class BlindReviewTests(unittest.TestCase):
             ["alpha", "beta", "gamma"],
         )
 
+    def test_prepare_refuses_to_overwrite_scores_without_force(self):
+        blind_review.prepare(self.root, None, "first", 1, ";")
+        with self.assertRaises(SystemExit):
+            blind_review.prepare(self.root, None, "first", 1, ";")
+        blind_review.prepare(self.root, None, "first", 1, ";", force=True)
+        self.assertTrue((self.root / "blind_review.csv.bak").exists())
+
     def test_same_seed_is_reproducible(self):
         a, _ = blind_review.prepare(self.root, None, "first", 7, ";")
         first = a.read_text(encoding="utf-8-sig")
-        b, _ = blind_review.prepare(self.root, None, "first", 7, ";")
+        b, _ = blind_review.prepare(self.root, None, "first", 7, ";", force=True)
         self.assertEqual(first, b.read_text(encoding="utf-8-sig"))
 
     def test_merge_copies_scores_to_the_right_model_and_keeps_empty(self):
