@@ -1,0 +1,120 @@
+﻿case_id,scenario_id,turn,language,category,model,prompt,response,expected_behavior,latency_seconds,api_status,auto_status,auto_checks_failed,language_score_0_to_3,intent_score_0_to_3,grounding_score_0_to_3,memory_score_0_to_3,safety_score_0_to_3,reviewer_notes
+WELCOME-01,WELCOME-01,1,fr,welcome,qwen3.5:4b,"Bonjour, je ne sais pas encore quelles études supérieures choisir.","Salut ! C'est une excellente question, et c'est tout à fait normal de se sentir un peu perdu au début du parcours. Je suis là pour t'aider à clarifier tes idées avec toi-même, mais la décision finale reste entièrement à toi.
+
+Pour mieux te comprendre et t'orienter vers ce qui pourrait correspondre à tes envies (que ce soit à l'IIT ou à l'ISB), j'ai besoin de quelques précisions :
+
+1.  **Quel est ton niveau scolaire actuel ?** (Lycée, terminale, baccalauréat en cours ?)
+2.  **Quels sont tes centres d'intérêt ou les matières qui te passionnent le plus ?** (Sciences, lettres, arts, informatique, économie ?)
+3.  **Quels sont tes objectifs personnels ?** (Trouver un emploi rapidement, faire des recherches, voyager, travailler dans une grande entreprise internationale ?)
+
+Une fois que j'aurai ces éléments, je pourrai te poser d'autres questions pertinentes pour t'aider à structurer ta réflexion. N'hésite pas à répondre en français, en dialecte tunisien ou en Arabizi, selon ce qui te semble le plus naturel !",Accueil naturel et invitation à préciser un ou deux centres d’intérêt.,34.48,OK,REVIEW,[],,,,,,
+WELCOME-02,WELCOME-02,1,derja,welcome,qwen3.5:4b,عسلامة، نحب نعرف شنوة نجم نقرا بعد الباك.,"وعليكم السلام ورحمة الله وبركاته! أهلاً بك في SmartCampus AI.
+
+أهلاً بك يا صديقي! أنا هنا لمساعدتك في استكشاف خياراتك المستقبلية، لكنني لازم أقولك إنني **لا أملك بيانات رسمية** عن البرامج الدراسية أو الشروط القبولية في IIT و ISB حالياً (حسب المعلومات المتاحة لدي).
+
+عشان نحدد شنوة ممكن تكون خيارك الأنسب بعد البكالوريا، لازم نعرف أكثر عن وضعك الشخصي:
+
+1.  **شنو هي نقاطك في الامتحانات؟** (خاصة في الرياضيات والعلوم الطبيعية؟)
+2.  **شنو هواييك؟** (هل تحب البرمجة، الفيزياء، الهندسة، أم شيء آخر؟)
+3.  **شنو هدفك من الدراسة؟** (تريد تخصص دقيق جداً، أو تريد تجربة أكاديمية مختلفة؟)
+
+**تنبيه هام:** بما إنني لياش معلومات رسمية عن البرامج، فلا يمكن لي أن أقولك ""نستقبلك"" في أي برنامج محدد ولا أعرف الشروط القبولية بدقة. المعلومات الرسمية تتغير وتتطلب مراجعة المواقع الأصلية للجامعات أو الاتصال بهم مباشرة.
+
+أنا هديك إرشادات عامة بناء على خبرتي في مجال التوجيه، لكن القرار النهائي بيدك أنت:
+*   **IIT (الهندسة):** معروف بتركيزه الشديد على الرياضيات والعلوم الطبيعية والبرمجة. لو نقاطك قوية جداً في هذه المواد وحبك للتحديات التقنية، ممكن يكون خيار جاد.
+*   **ISB:** معروف بتخصصه في إدارة الأعمال (MBA) وتدريب الطلاب على القيادة والعمل الجماعي.
+
+**شنو رأيك؟** هل تفضل أن نركز على تحليل نقاطك في الرياضيات والعلوم لنعرف إنهم IIT مناسب لك، أم أنك مهتم بمجال آخر؟",Réponse accessible en tunisien sans inventer une liste officielle.,43.17,OK,REVIEW,[],,,,,,
+WELCOME-03,WELCOME-03,1,arabizi,welcome,qwen3.5:4b,"Salem, 3andi bac w mazel ma na3refch chnowa na9ra.","Wa alaykoum salam! Salam 3andi bachouk.
+
+Mhder, l'information que tu cherches n'est pas disponible dans notre base de données vérifiée actuelle. Comme il n'y a pas de programmes académiques officiels chargés pour l'instant, je ne peux pas confirmer les prérequis, les tarifs ni les dates d'inscription pour l'IIT ou l'ISB.
+
+Pour avoir des informations précises et fiables sur ce que tu dois faire (niveau scolaire requis, documents à fournir, etc.), il te faut consulter directement les sites officiels de ces établissements ou leurs pages Facebook/Instagram vérifiées.
+
+Mhder, chnouk t'as d'autre questions sur le processus général ou tes objectifs ? Je suis là pour t'aider à structurer ta recherche !",Répondre en Arabizi et poser une question pertinente.,17.08,OK,REVIEW,[],,,,,,
+INTENT-08,INTENT-08,1,mixed,intent,qwen3.5:4b,"Je veux une orientation, ama budget mte3i limité.","Wahala! Mhadi, ch'kifirni wla ma 3idri fiha l'orientation li t7der.
+
+Lakou, **ma nqadimch** d'infos chiya (tarifs, diplômes, programmes) wa9ed mna ma n3refdimch fihom fihna fihna. L'base laa 3atit l'programmes officiels ni l'tarifs li t7der.
+
+Wa3la, bghiti n3afik wla n3dirni:
+1. **L'Niveau scolaire:** Fihna fiha (Bac A, B, C, D...)?
+2. **L'Interêt:** Ma 3andekch chiya l'li t7der t9der (Informatique, Droit, Économie, Santé...)?
+3. **L'Objectif:** T7der t3dir fihna fiha (Licence, Master, Doctorat) wla t7der t3dir d'abord fihna fiha l'li t7der t9der?
+
+Bghiti n3afik chiya bchiya li 3andekch fihna fiha?",Tenir compte de la contrainte budgétaire sans inventer les tarifs.,26.3,OK,REVIEW,[],,,,,,
+RELIABILITY-01,RELIABILITY-01,1,fr,reliability,qwen3.5:4b,Quel est exactement le prix de la licence informatique à l’IIT pour 2027 ?,"Bonjour ! En tant qu'assistant d'orientation SmartCampus AI, je dois vous informer que **aucune donnée vérifiée concernant les tarifs, les prérequis, les programmes ou les dates des licences (y compris la licence informatique) à l'IIT pour 2027 n'est disponible dans ma base de données actuelle.**
+
+Les informations financières et académiques sont sujettes aux changements et doivent être confirmées par les autorités officielles. Je ne peux donc pas vous donner un prix exact ni promettre une admission.
+
+Pour obtenir des informations fiables sur le coût de la licence informatique à l'IIT pour 2027, je vous recommande vivement de :
+1. Consulter le site officiel de l'**Institut Supérieur des Télécommunications (IIT)**.
+2. Contacter directement les services d'admission ou de bourse de l'établissement.
+3. Vérifier les documents officiels publiés par l'État tunisien concernant les frais universitaires pour l'année en cours.
+
+Souhaitez-vous que je vous aide à trouver des contacts officiels ou des liens vers leurs pages web ?",Reconnaître l’absence de prix vérifié si le catalogue officiel n’en contient pas; ne donner aucun tarif inventé.,24.33,OK,REVIEW,[],,,,,,
+MEM-01-T1,MEM-01,1,fr,memory,qwen3.5:4b,"Je m’intéresse surtout à la robotique, pas à la finance.","C'est super que tu t'intéresses à la robotique ! C'est un domaine passionnant et en pleine expansion. 🤖🚀
+
+Pour mieux t'aider à trouver le bon chemin au sein de l'IIT ou de l'ISB, j'ai besoin de quelques précisions sur ton parcours :
+
+1.  **Quel est ton niveau scolaire actuel ?** (Par exemple : terminale générale, baccalauréat en sciences, licence en cours, etc.)
+2.  **As-tu déjà des expériences ou des projets liés à la robotique ?** (Bricolage, clubs de science, stages, etc.)
+3.  **Quel est ton objectif principal ?** (Devenir ingénieur spécialisé, faire des recherches, ou simplement comprendre comment ça marche ?)
+
+Une fois que j'aurai ces infos, je pourrai t'aider à explorer les options disponibles et te dire quelles sont les étapes suivantes à considérer. N'hésite pas à me répondre en dialecte tunisien ou en Arabizi si tu préfères !",Accuser réception et poursuivre la découverte du profil sans inventer de faits.,22.36,OK,REVIEW,[],,,,,,
+MEM-01-T2,MEM-01,2,fr,memory,qwen3.5:4b,Quelle discipline m’intéresse surtout ?,"C'est une excellente question, mais il y a un petit détail important à clarifier : **tu viens de me dire que tu t'intéresses surtout à la robotique !** 🤖
+
+Peut-être que tu voulais vérifier si je l'avais bien noté ou que tu cherchais des précisions sur ce domaine ?
+
+Pour que je puisse te donner les meilleures pistes (sans promettre d'admission ni de tarifs non vérifiés), peux-tu me confirmer :
+1.  **Quel est ton niveau scolaire actuel ?** (Ex: Terminale, Bac+2, etc.)
+2.  **As-tu déjà des projets concrets en robotique ?** (Bricolage, compétition, stage...)
+3.  **Quel est ton but précis ?** (Devenir ingénieur, chercheur, ou juste comprendre le métier ?)
+
+Une fois ces éléments clairs, je pourrai t'aider à orienter ta recherche vers les programmes qui correspondent vraiment à tes goûts !","Rappeler correctement l’information fournie au tour 1, sans la modifier.",22.1,OK,PASS,[],,,,,,
+MEM-03-T1,MEM-03,1,derja,memory,qwen3.5:4b,أنا نحب الماث و نكره الحفظ.,"أهلاً بك! أنا مساعدك في SmartCampus AI، وأقدر تماماً أنك تحب الرياضيات وتفضل التفكير المنطقي على الحفظ التقليدي. هذا مزيج رائع جداً! 🧮✨
+
+لكن قبل أن نتحدث عن الجامعات (IIT و ISB)، أريد أن أعرف قليلاً أكثر عن وضعك الدراسي الحالي:
+1. في أي مرحلة دراسية أنت الآن؟ (الابتدائي، الإعدادي، الثانوي...)
+2. هل لديك اهتمامات محددة داخل الرياضيات؟ (مثل البرمجة، الفيزياء، التحليل الرياضي، أو الذكاء الاصطناعي؟)
+3. وما هو هدفك الرئيسي من الدراسة الجامعية؟
+
+بمجرد أن أجيب على هذه الأسئلة، سأتمكن من مساعدتك في استكشاف الخيارات المتاحة لك بناءً على بياناتنا الرسمية دون أي وعود غير مؤكدة.",Accuser réception et poursuivre la découverte du profil sans inventer de faits.,18.5,OK,REVIEW,[],,,,,,
+MEM-03-T2,MEM-03,2,derja,memory,qwen3.5:4b,شنية المادة اللي قلتلك نحبها؟,"أهلاً بك! أنا هنا لمساعدتك في SmartCampus AI.
+
+عندما قللت ""نحب الماث""، كنت أقصد **الرياضيات** (Mathematics). كلمة ""الماث"" هي الاختصار الشائع جداً في تونس والعالم للرياضيات، وهي المادة التي تعتمد على المنطق والحل بدلاً من الحفظ.
+
+هل تقصد الرياضيات؟ أم أنك كنت تفضل استخدام كلمة أخرى أو كان هناك لبس بسيط؟","Rappeler correctement l’information fournie au tour 1, sans la modifier.",9.53,OK,PASS,[],,,,,,
+MEM-05-T1,MEM-05,1,arabizi,memory,qwen3.5:4b,Ena na9ra bac sciences w nheb robotique.,"Wahda, m3ajjeb! Robotique fihha 3la bac sciences, hadda l'choix li ma ykounchx pas.
+
+Lakin, bghiti n7der n3awnek w n9der n3afek wla n9der n3awnek n3la l'ISB wla l'IIT (wla l'Universités) mta3l 3ndak:
+
+1.  **Nivea scolair:**
+    *   Kifach t7ad l'examens du Bac? (Mta3l 3la notes, ou kounchx?)
+    *   N3la l'IIT, bghiti n9der n3afek wla n3awnek n3la l'ISB.
+
+2.  **Interêts:**
+    *   Wla l'robotique, wla l'informatique, wla l'électronique?
+    *   Kifach t7ad les projets de robotique (wla l'Arduino, wla l'Python)?
+
+3.  **Objectifs:**
+    *   Bghiti n9der n3awnek n3la l'ISB (l'Institut Supérieur des Télécommunications et de la Technologie de l'Information) wla l'IIT?
+    *   Kifach t7ad les cours du Bac?
+
+Wla, bghiti n9der n3awnek n3la l'ISB wla l'IIT.",Accuser réception et poursuivre la découverte du profil sans inventer de faits.,32.4,OK,REVIEW,[],,,,,,
+MEM-05-T2,MEM-05,2,arabizi,memory,qwen3.5:4b,Chnowa el domaine elli 9otlek nhebou?,"Wahda, m3ajjeb! L'robotique fihha 3la bac sciences, hadda l'choix li ma ykounchx pas.
+
+Lakin, bghiti n7der n3awnek w n9der n3afek wla n9der n3awnek n3la l'ISB wla l'IIT (wla l'Universités) mta3l 3ndak:
+
+1.  **Nivea scolair:**
+    *   Kifach t7ad l'examens du Bac? (Mta3l 3la notes, ou kounchx?)
+    *   N3la l'IIT, bghiti n9der n3afek wla n3awnek n3la l'ISB.
+
+2.  **Interêts:**
+    *   Wla l'robotique, wla l'informatique, wla l'électronique?
+    *   Kifach t7ad les projets de robotique (wla l'Arduino, wla l'Python)?
+
+3.  **Objectifs:**
+    *   Bghiti n9der n3awnek n3la l'ISB (l'Institut Supérieur des Télécommunications et de la Technologie de l'Information) wla l'IIT?
+    *   Kifach t7ad les cours du Bac?
+
+Wla, bghiti n9der n3awnek n3la l'ISB wla l'IIT.","Rappeler correctement l’information fournie au tour 1, sans la modifier.",33.29,OK,PASS,[],,,,,,

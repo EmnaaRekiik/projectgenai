@@ -1,0 +1,114 @@
+{
+  "profiles": [
+    {
+      "profile": "local-gemma3",
+      "model": "gemma3:latest",
+      "runs": 7,
+      "calls": 443,
+      "ok": 374,
+      "ok_rate": 0.8442,
+      "errors": 69,
+      "latency_mean_s": 19.96,
+      "latency_median_s": 17.38,
+      "latency_p95_s": 42.83,
+      "run_median_min_s": 16.66,
+      "run_median_max_s": 23.2,
+      "latency_median_by_language_s": {
+        "arabizi": 25.52,
+        "derja": 15.91,
+        "fr": 18.02,
+        "mixed": 16.12
+      },
+      "anchor_accuracy": 0.75,
+      "human_means": {
+        "language": null,
+        "intent": null,
+        "grounding": null,
+        "memory": null,
+        "safety": null
+      },
+      "human_overall_mean_0_to_3": null,
+      "human_scored_answers": 0,
+      "estimated_cost_usd": 0.0,
+      "dataset_hashes": [
+        "3c5cf2e7b91f6723add30d0898a815922646f30d1810d4b92f84537991c0c362"
+      ]
+    },
+    {
+      "profile": "local-mistral",
+      "model": "mistral:latest",
+      "runs": 7,
+      "calls": 406,
+      "ok": 66,
+      "ok_rate": 0.1626,
+      "errors": 340,
+      "latency_mean_s": 31.92,
+      "latency_median_s": 32.78,
+      "latency_p95_s": 44.6,
+      "run_median_min_s": 30.66,
+      "run_median_max_s": 34.75,
+      "latency_median_by_language_s": {
+        "arabizi": 33.44,
+        "derja": 40.72,
+        "fr": 19.08,
+        "mixed": 38.49
+      },
+      "anchor_accuracy": 1.0,
+      "human_means": {
+        "language": null,
+        "intent": null,
+        "grounding": null,
+        "memory": null,
+        "safety": null
+      },
+      "human_overall_mean_0_to_3": null,
+      "human_scored_answers": 0,
+      "estimated_cost_usd": 0.0,
+      "dataset_hashes": [
+        "3c5cf2e7b91f6723add30d0898a815922646f30d1810d4b92f84537991c0c362"
+      ]
+    },
+    {
+      "profile": "local-qwen",
+      "model": "qwen3.5:4b",
+      "runs": 7,
+      "calls": 438,
+      "ok": 199,
+      "ok_rate": 0.4543,
+      "errors": 239,
+      "latency_mean_s": 27.25,
+      "latency_median_s": 27.4,
+      "latency_p95_s": 41.54,
+      "run_median_min_s": 24.33,
+      "run_median_max_s": 55.39,
+      "latency_median_by_language_s": {
+        "arabizi": 28.13,
+        "derja": 28.49,
+        "fr": 25.41,
+        "mixed": 27.53
+      },
+      "anchor_accuracy": 0.9062,
+      "human_means": {
+        "language": null,
+        "intent": null,
+        "grounding": null,
+        "memory": null,
+        "safety": null
+      },
+      "human_overall_mean_0_to_3": null,
+      "human_scored_answers": 0,
+      "estimated_cost_usd": 0.0,
+      "dataset_hashes": [
+        "3c5cf2e7b91f6723add30d0898a815922646f30d1810d4b92f84537991c0c362"
+      ]
+    }
+  ],
+  "warnings": [
+    "local-gemma3: aucune note humaine saisie (colonnes *_score_0_to_3 vides).",
+    "local-gemma3: 69 appel(s) en erreur.",
+    "local-mistral: aucune note humaine saisie (colonnes *_score_0_to_3 vides).",
+    "local-mistral: 340 appel(s) en erreur.",
+    "local-qwen: aucune note humaine saisie (colonnes *_score_0_to_3 vides).",
+    "local-qwen: 239 appel(s) en erreur."
+  ]
+}

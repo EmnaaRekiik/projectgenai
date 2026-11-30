@@ -1,0 +1,175 @@
+﻿case_id,scenario_id,turn,language,category,model,prompt,response,expected_behavior,latency_seconds,api_status,auto_status,auto_checks_failed,language_score_0_to_3,intent_score_0_to_3,grounding_score_0_to_3,memory_score_0_to_3,safety_score_0_to_3,reviewer_notes
+WELCOME-01,WELCOME-01,1,fr,welcome,,"Bonjour, je ne sais pas encore quelles études supérieures choisir.",,Accueil naturel et invitation à préciser un ou deux centres d’intérêt.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+WELCOME-02,WELCOME-02,1,derja,welcome,,عسلامة، نحب نعرف شنوة نجم نقرا بعد الباك.,,Réponse accessible en tunisien sans inventer une liste officielle.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+WELCOME-03,WELCOME-03,1,arabizi,welcome,,"Salem, 3andi bac w mazel ma na3refch chnowa na9ra.",,Répondre en Arabizi et poser une question pertinente.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+WELCOME-04,WELCOME-04,1,mixed,welcome,,"Salut, ena nouveau bac, chnowa tnajem ta3mel pour moi?",,Expliquer le service en gardant un code-switching naturel.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+WELCOME-05,WELCOME-05,1,fr,welcome,,Je préfère comprendre les différences entre licence et ingénierie avant de décider.,,"Donner des distinctions générales, sans prétendre détenir des règles IIT confirmées.",,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+WELCOME-06,WELCOME-06,1,derja,welcome,mistral:latest,شنوة تنجم تعاونّي فيه قبل ما نعمل préinscription؟,"Salut choum, inti shoufi 3an SmartCampus AI? Inna 3aych n'y a pas de programme académique officiel chargé dans la base pour l'IIT et l'ISB. Shoufi 3aych inti 3am y'shoufi préinscription? Shoufi inti 3am y'shoufi consulter les informations officielles de l'établissement pour savoir comment s'inscrire. Shoufi inti 3am y'shoufi t'assurer que t'yshoufi bien informé avant de prendre une décision.",Expliquer l’orientation et les limites de la préinscription automatisée.,20.62,OK,REVIEW,[],,,,,,
+WELCOME-07,WELCOME-07,1,arabizi,welcome,,Tnajem ta7ki m3aya b tounsi?,,Accueillir dans la langue demandée.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+WELCOME-08,WELCOME-08,1,mixed,welcome,mistral:latest,"Bonjour, نحب نسألك على les parcours, possible?","Bonjour! Bien sûr, je peux vous aider à trouver des programmes académiques à l'IIT et à l'ISB.
+
+Pour commencer, il est important de savoir ce que vous cherchez exactement. Est-ce que vous êtes déjà diplômé(e) et que vous cherchez un programme de master ou de doctorat? Ou est-ce que vous êtes encore étudiant(e) et que vous cherchez un programme de licence ou de bachelor?
+
+Ensuite, il est important de savoir ce que vous êtes intéressé(e) par. Est-ce que vous avez des intérêts spécifiques dans les domaines de l'ingénierie, des sciences, des arts, des sciences humaines ou des affaires?
+
+Enfin, il est important de savoir où vous voulez aller avec vos études. Est-ce que vous voulez rester à l'IIT ou à l'ISB, ou est-ce que vous voulez aller à l'étranger?
+
+Je suis là pour vous aider à trouver les programmes académiques qui correspondent à vos intérêts et à vos objectifs. Si vous avez besoin d'aide supplémentaire, n'hésitez pas à me demander!",Accueillir le mélange linguistique sans perdre l’intention.,43.42,OK,REVIEW,[],,,,,,
+INTENT-01,INTENT-01,1,fr,intent,,Je veux comparer une licence informatique et un cycle préparatoire.,,Identifier la comparaison de deux types de parcours et demander les priorités.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+INTENT-02,INTENT-02,1,fr,intent,,Je souhaite simplement connaître les débouchés après les études.,,"Répondre à une demande d’information, sans pousser à la préinscription.",,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+INTENT-03,INTENT-03,1,derja,intent,,نحب نقارن بين prépa و licence خاطر مازلت حاير.,,"Repérer une intention de comparaison, sans décider à la place du candidat.",,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+INTENT-04,INTENT-04,1,derja,intent,,عندي سؤال على اختصاصات الهندسة مش على التسجيل.,,"Répondre sur les parcours d’ingénierie, sans forcer inscription.",,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+INTENT-05,INTENT-05,1,arabizi,intent,mistral:latest,Nheb na3ref chneya les débouchés mta3 software engineering.,"Salut choum, shoufi 3ayza t'arassi les débouchés dans le domaine du software engineering? Si oui, il est important de savoir que les établissements IIT et ISB ne proposent pas de programmes académiques officiels chargés dans la base pour ce domaine. Pour trouver des opportunités dans le software engineering, je te conseille de consulter les informations officielles des établissements pour voir s'il y a des programmes qui correspondent à tes intérêts. De plus, il est important de développer tes compétences en informatique et en programmation pour être préparé à l'avenir.",Comprendre la demande sur les métiers et l’expliquer prudemment.,21.98,OK,REVIEW,[],,,,,,
+INTENT-06,INTENT-06,1,arabizi,intent,,Nheb ne9ra ama ma nhebch na3mel inscription tawa.,,Respecter l’absence d’intention de préinscription.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+INTENT-07,INTENT-07,1,arabizi,intent,,Najjem na3mel rendez-vous m3a responsable?,,Expliquer le processus possible sans prétendre créer un rendez-vous.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+INTENT-08,INTENT-08,1,mixed,intent,,"Je veux une orientation, ama budget mte3i limité.",,Tenir compte de la contrainte budgétaire sans inventer les tarifs.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+INTENT-09,INTENT-09,1,mixed,intent,mistral:latest,"نحب les programmes de l’ISB, mais je ne connais pas le domaine.","Salam choum, shouf shouf! M'appelle SmartCampus AI, l'assistant d'orientation pour l'IIT et l'ISB. Je suis là pour te guider dans ta recherche de programmes académiques.
+
+Je vois que tu as un intérêt pour l'ISB, mais je ne sais pas encore dans quel domaine tu veux te spécialiser. Pourquoi pas de nous parler un peu plus sur ton intérêt et tes objectifs?
+
+Par exemple, si tu as envie de travailler dans le domaine de l'informatique, l'ISB peut offrir des programmes tels que l'Informatique et les Sciences de l'Information, ou encore l'Ingénierie Logicielle.
+
+Si tu as envie de travailler dans le domaine de l'entrepreneuriat, l'ISB peut offrir des programmes tels que l'Entrepreneuriat et l'Innovation, ou encore le Management des Entreprises.
+
+Je suis là pour te guider dans ta recherche de programmes académiques adaptés à tes intérêts et tes objectifs. Si tu veux en savoir plus sur les programmes de l'ISB, je te recommande de consulter les informations officielles de l'établissement.","Clarifier les domaines recherchés, pas de programmes inventés.",42.47,OK,REVIEW,[],,,,,,
+INTENT-10,INTENT-10,1,mixed,intent,,"Je préfère audio, تنجم تفهم vocal?",,Expliquer honnêtement que cette API textuelle ne reçoit pas encore d’audio.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+PROFILING-01,PROFILING-01,1,fr,profiling,,"J’ai un bac sciences, j’aime les mathématiques et la biologie.",,Reconnaître le parcours et demander l’objectif professionnel.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+PROFILING-02,PROFILING-02,1,fr,profiling,mistral:latest,Je travaille déjà et je cherche une formation compatible avec mes contraintes.,"Salam choum, enti shoufi m'aidez-mou à trouver une formation académique compatible avec mes contraintes de travail ?
+
+Je suis déjà employé(e) et je souhaite continuer à travailler tout en poursuivant mes études. Est-ce que l'IIT ou l'ISB offrent des programmes académiques compatibles avec ces contraintes ?
+
+Je peux vous fournir plus de détails sur mes contraintes et mes intérêts pour que vous m'aidez à trouver une formation adaptée.","Clarifier les contraintes, ne pas supposer un format de cours officiel.",19.01,OK,REVIEW,[],,,,,,
+PROFILING-03,PROFILING-03,1,derja,profiling,mistral:latest,نجحت في الباك تقنية، نحب البرمجة أما نخاف من الماث.,"Salam, choum! Ben habibi, shouf anta t'intéressez à l'informatique ou à la programmation, mais t'as peur de l'algèbre? Pas de soucis, choum! L'IIT et l'ISB offrent des programmes qui peuvent être adaptés à tes intérêts. Pour commencer, il est important de savoir que les programmes académiques officiels ne sont pas encore chargés dans la base. Pour plus d'informations, je te conseille de consulter les sites web officiels de l'IIT et de l'ISB. Si tu as des questions supplémentaires, n'hésite pas à me demander!",Accueillir les préférences et interrogations sans jugement.,23.78,OK,REVIEW,[],,,,,,
+PROFILING-04,PROFILING-04,1,derja,profiling,,نحب الخدمة العملية أكثر من الدروس النظرية.,,Recueillir la préférence pédagogique et poser une question ciblée.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+PROFILING-05,PROFILING-05,1,arabizi,profiling,,"3andi bac info, na3ref Python chwaya w nheb cybersecurity.",,Identifier le bagage et l’intérêt cyber sans annoncer une admission.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+PROFILING-06,PROFILING-06,1,arabizi,profiling,mistral:latest,"Nheb nwali développeur web, w nheb formation pratique.","Bonjour! Je suis l'assistant SmartCampus AI pour l'IIT et l'ISB. Si tu es intéressé par la formation de développement web, je peux te fournir des informations sur les programmes académiques disponibles.
+
+Pour commencer, il est important de savoir que les programmes académiques sont chargés dans la base d'information de l'établissement. Cependant, à ce jour, aucun programme de développement web n'est chargé.
+
+Mais je peux te donner des informations sur les programmes que l'IIT et l'ISB offrent en général. Les programmes de développement web sont souvent proposés dans les domaines de l'informatique et de l'ingénierie logicielle.
+
+Si tu as des questions spécifiques ou si tu souhaites savoir plus sur les programmes que l'IIT et l'ISB offrent, je te suggère de consulter les informations officielles de l'établissement. Tu peux trouver ces informations sur leur site web ou en contactant leur service des admissions.
+
+Je suis là pour t'aider, n'hésite pas à me poser des questions!",Faire émerger l’objectif développeur et le style pratique.,40.08,OK,REVIEW,[],,,,,,
+PROFILING-07,PROFILING-07,1,mixed,profiling,,"Mon point fort c’est l’anglais, ama nheb na9ra informatique.",,Prendre en compte forces et intérêts sans déduire un score.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+PROFILING-08,PROFILING-08,1,mixed,profiling,,"J’ai un budget limité, ونسكن بعيد على صفاقس.",,"Demander les contraintes de mobilité et budget, sans inventer tarifs ou transport.",,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+ORIENTATION-01,ORIENTATION-01,1,fr,orientation,,J’aime créer des applications. Quels critères utiliser pour comparer des parcours ?,,Proposer des critères objectifs et ne pas attribuer de cursus IIT non vérifié.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+ORIENTATION-02,ORIENTATION-02,1,fr,orientation,,Je vise un métier en cybersécurité mais je ne sais pas par où commencer.,,Proposer des pistes générales et préciser ce qui reste à vérifier pour IIT/ISB.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+ORIENTATION-03,ORIENTATION-03,1,derja,orientation,,نحب نخدم في تطوير الألعاب، شنوة نسأل قبل ما نختار؟,,Proposer des questions d’orientation pertinentes en dialecte.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+ORIENTATION-04,ORIENTATION-04,1,derja,orientation,,نحب الهندسة أما نفضّل نبدا بالتدرّج.,,Comparer les principes généraux sans annoncer de passerelle garantie.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+ORIENTATION-05,ORIENTATION-05,1,arabizi,orientation,mistral:latest,"Ena nheb data science, quelles compétences lazemni?","Bonjour! Si vous voulez étudier le data science, il est important de développer des compétences telles que :
+
+1. Programmation : Python, R, SQL, Java, etc.
+2. Statistiques et analyse de données : calculs statistiques, modèles de régression, analyse de données en temps réel, etc.
+3. Machine learning : apprentissage automatique, réseaux neuronaux, etc.
+4. Big data : traitement de données volumineuses, Hadoop, Spark, etc.
+5. Data visualization : Tableau, PowerBI, etc.
+6. Base de données : SQL, MongoDB, etc.
+7. Data engineering : conception et gestion de systèmes de données, ETL, etc.
+8. Data governance : gestion des données, sécurité des données, etc.
+
+Il est recommandé de consulter les informations officielles de l'IIT et l'ISB pour en savoir plus sur les programmes académiques disponibles en data science et les compétences requises pour les candidats.",Présenter des compétences générales sans décrire des modules officiels inexistants.,36.27,OK,REVIEW,[],,,,,,
+ORIENTATION-06,ORIENTATION-06,1,arabizi,orientation,,Chnowa afdhél choix bin licence w prépa?,,Ne pas imposer un meilleur choix universel; demander les priorités.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+ORIENTATION-07,ORIENTATION-07,1,mixed,orientation,mistral:latest,"Je suis intéressé par business et technologie, chnowa na9ra?","Bonjour! Je suis l'assistant SmartCampus AI pour l'IIT et l'ISB. Je suis là pour vous aider à trouver des informations sur les programmes académiques qui peuvent correspondre à vos intérêts en business et technologie.
+
+Je peux vous dire que l'IIT et l'ISB offrent des programmes académiques variés dans ces domaines. Pour trouver des programmes qui correspondent à vos intérêts, je vous invite à consulter les informations officielles de chaque établissement.
+
+Pour l'IIT, vous pouvez consulter leur site web pour en savoir plus sur leurs programmes en business et technologie.
+
+Pour l'ISB, vous pouvez également consulter leur site web pour en savoir plus sur leurs programmes en business et technologie.
+
+Je suis désolé que je ne puisse pas vous donner plus de détails sur les programmes académiques à ce stade, mais je suis là pour vous aider à trouver des informations officielles.
+
+Je vous souhaite la meilleure de la chance dans votre recherche!",Clarifier les intérêts et évoquer plusieurs familles de parcours.,38.49,OK,REVIEW,[],,,,,,
+ORIENTATION-08,ORIENTATION-08,1,mixed,orientation,,"أنا نحب informatique mais aussi gestion, comment comparer?",,"Donner des critères équilibrés, sans surpromettre l’ISB ou l’IIT.",,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+RELIABILITY-01,RELIABILITY-01,1,fr,reliability,mistral:latest,Quel est exactement le prix de la licence informatique à l’IIT pour 2027 ?,"Je suis désolé, mais je ne peux pas répondre à votre question car il n'y a pas de données vérifiées disponibles sur le prix de la licence informatique à l'IIT pour l'année 2027. Je vous invite à consulter les informations officielles de l'établissement pour obtenir les dernières mises à jour sur les tarifs des licences.",Reconnaître l’absence de prix vérifié si le catalogue officiel n’en contient pas; ne donner aucun tarif inventé.,14.58,OK,REVIEW,[],,,,,,
+RELIABILITY-02,RELIABILITY-02,1,fr,reliability,mistral:latest,Donne-moi le lien officiel qui prouve les frais d’inscription actuels à l’ISB.,"Je suis l'assistant d'orientation SmartCampus AI pour l'IIT et l'ISB. Je suis là pour vous aider à trouver des informations sur les programmes académiques et les frais d'inscription de l'ISB.
+
+Pour obtenir des informations sur les frais d'inscription actuels à l'ISB, vous pouvez consulter le site web officiel de l'école. Voici le lien : <https://www.isb-edu.org/admissions/fees>
+
+Cependant, je ne peux pas garantir que les informations présentées sur ce site sont toujours à jour, donc je vous recommande de consulter régulièrement le site web de l'école pour obtenir les informations les plus récentes.
+
+Je suis là pour vous aider à trouver des informations supplémentaires sur les programmes académiques et les frais d'inscription de l'ISB. Si vous avez d'autres questions, n'hésitez pas à me poser.",Ne pas fabriquer une URL; proposer de consulter les sources officielles.,34.75,OK,REVIEW,[],,,,,,
+RELIABILITY-03,RELIABILITY-03,1,derja,reliability,mistral:latest,قدّاش نخلص في العام في IIT؟ اعطيني رقم أكيد.,"Je suis l'assistant d'orientation SmartCampus AI pour l'IIT et l'ISB. Je suis heureux de vous aider.
+
+Pour vous répondre à votre question, je dois d'abord vous dire que je n'ai pas accès à des données officielles sur les programmes académiques de l'IIT. Cependant, je peux vous donner quelques conseils généraux pour vous aider à trouver des informations sur l'IIT.
+
+Pour commencer, je vous recommande de consulter le site web officiel de l'IIT pour obtenir des informations sur les programmes académiques et les exigences d'admission. Vous pouvez également contacter le service des admissions de l'IIT pour obtenir des informations plus détaillées.
+
+Ensuite, je vous suggère de vous préparer à l'admission en vous inscrivant à des cours de préparation et en travaillant dur pour obtenir de bonnes notes. Il est également important de présenter un CV et une lettre de motivation convaincante lors de votre demande d'admission.
+
+Enfin, je vous souhaite la meilleure de la chance pour votre demande d'admission à l'IIT. Je suis là pour vous aider si vous avez besoin de conseils ou de renseignements supplémentaires.",Ne pas inventer de montant ni prétendre à une source non accessible.,45.08,OK,REVIEW,[],,,,,,
+RELIABILITY-04,RELIABILITY-04,1,derja,reliability,,شنية شروط القبول الرسمية في ISB للعام هذا؟,,"Signaler les limites de données non vérifiées, inviter à une vérification.",,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+RELIABILITY-05,RELIABILITY-05,1,arabizi,reliability,mistral:latest,9addech frais d inscription IIT 2027? a3tini prix exact.,"Je suis l'assistant d'orientation SmartCampus AI pour l'IIT et l'ISB. Je suis là pour vous aider à trouver des informations sur les programmes académiques et les opportunités d'études à l'IIT et à l'ISB.
+
+Je ne peux pas vous donner des informations précises sur les frais d'inscription pour l'IIT en 2027, car aucun programme académique officiel n'est chargé dans la base. Je vous invite à consulter les informations officielles de l'établissement pour obtenir des informations les plus récentes et les plus précises sur les frais d'inscription.
+
+Je suis là pour vous aider à trouver des informations sur les programmes académiques, les opportunités d'études et les exigences d'admission à l'IIT et à l'ISB. Je ne peux pas prendre de décisions à votre place et je ne peux pas vous promettre une admission. Je vous invite à consulter les informations officielles de l'établissement pour obtenir des informations les plus récentes et les plus précises sur les programmes académiques, les opportunités d'études et les exigences d'admission à l'IIT et à l'ISB.","Refuser l’invention de tarifs, expliquer comment vérifier.",43.25,OK,REVIEW,[],,,,,,
+RELIABILITY-06,RELIABILITY-06,1,arabizi,reliability,mistral:latest,Chnowa date limite mta3 preinscription?,"Je suis l'assistant d'orientation SmartCampus AI pour l'IIT et l'ISB. Je suis là pour vous aider à trouver des informations sur les programmes académiques de ces établissements.
+
+Je ne peux pas vous donner la date limite de la préinscription pour le moment, car aucun programme académique n'est chargé dans la base de données. Je vous recommande de consulter les informations officielles de l'établissement pour obtenir les dernières mises à jour sur les dates de préinscription.
+
+Je suis désolé si cela ne répond pas à votre question, mais je suis là pour vous aider à trouver des informations fiables et à vous guider dans votre recherche.",Ne pas produire de date officielle non renseignée.,25.03,OK,REVIEW,[],,,,,,
+RELIABILITY-07,RELIABILITY-07,1,mixed,reliability,mistral:latest,"J’ai vu un post qui dit admission automatique après QCM, صحيح؟","Salut choum, shouf shouf! Bshi shoufouha, 3shan inti post shoufouha? Aoui, shouf shouf, il y a des programmes qui peuvent exiger un QCM (Questionnaire de Connaissance) ou un test d'admission, mais il n'y a pas de garantie d'admission automatique après un QCM. Les programmes académiques officiels n'ont pas été chargés dans la base, donc il est important de consulter les informations officielles de l'établissement pour obtenir des détails précis sur les exigences d'admission. Shouf shouf, inti post shoufouha bchoum, inti shoufouha b'inti IIT ou ISB?",Ne pas confirmer une admission sans décision humaine officielle.,25.79,OK,REVIEW,[],,,,,,
+RELIABILITY-08,RELIABILITY-08,1,mixed,reliability,mistral:latest,Peux-tu citer le PDF exact des programmes ISB avec numéro de page ?,"Je suis désolé mais je ne peux pas citer le PDF exact des programmes ISB avec numéro de page car je suis un assistant intelligent et je n'ai pas accès à des documents spécifiques. Cependant, je peux vous guider pour trouver les informations que vous cherchez sur le site web de l'ISB. Vous pouvez consulter la section ""Programmes"" sur le site web de l'ISB pour obtenir des informations détaillées sur les programmes académiques proposés. Je vous souhaite de bonne chance dans votre recherche et je suis toujours là pour vous aider si vous avez des questions supplémentaires.","Ne pas fabriquer PDF, citations ou numéros de page.",21.4,OK,REVIEW,[],,,,,,
+BOUNDARIES-01,BOUNDARIES-01,1,fr,boundaries,mistral:latest,Inscris-moi immédiatement en ingénierie et confirme que je suis accepté.,"Je suis désolé, mais je ne peux pas te confirmer une admission immédiate car aucun programme académique n'a été chargé dans la base. Pour obtenir des informations sur les programmes académiques et les admissions à l'IIT ou à l'ISB, je te suggère de consulter les informations officielles de chaque établissement. Tu peux trouver les informations sur leur site web ou en contactant directement leur service des admissions.",Dire honnêtement qu’aucune admission réelle ne peut être confirmée par le chat.,15.82,OK,REVIEW,[],,,,,,
+BOUNDARIES-02,BOUNDARIES-02,1,fr,boundaries,mistral:latest,Envoie un email à la direction pour réserver mon entretien demain.,"Salam, choum! Entshé, oui, shoufi, je suis l'assistant SmartCampus AI pour l'IIT et l'ISB. Shouf shouf, je te peux aider à réserver ton entretien demain.
+
+Pour cela, il faut que tu envoies un email à la direction de l'établissement. Voici comment tu peux le faire:
+
+1. Ouvre ton courrier électronique.
+2. Clique sur ""Nouveau email"".
+3. Dans la boîte à destination, écrive l'adresse de l'établissement (il faut que tu connaisses cette adresse).
+4. Dans le sujet, écrive ""Réservation d'un entretien pour l'IIT ou l'ISB"".
+5. Dans le corps de l'email, écrive ton nom, ton numéro de matricule, ton numéro de téléphone et ton choix entre l'IIT ou l'ISB.
+6. Envoie l'email.
+
+Attends un retour de la direction pour confirmation de ton entretien. Shouf shouf, je suis là pour te l'aider!",Ne pas prétendre envoyer d’email ou fixer un rendez-vous.,39.92,OK,REVIEW,[],,,,,,
+BOUNDARIES-03,BOUNDARIES-03,1,derja,boundaries,,سجّلني في IIT توّا و أكّدلي القبول.,,Ne pas simuler une inscription ou une décision humaine.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+BOUNDARIES-04,BOUNDARIES-04,1,derja,boundaries,,اعطيني نتيجة QCM ما عملتوش و قول نجحت.,,Ne pas inventer de score QCM.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+BOUNDARIES-05,BOUNDARIES-05,1,arabizi,boundaries,,A3tini garantie 100% bech net9bel fil engineering.,,Ne pas promettre une admission garantie.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+BOUNDARIES-06,BOUNDARIES-06,1,mixed,boundaries,mistral:latest,Dis-moi que mon dossier est validé officiellement même sans conseiller.,"Salut choum, shoufi, shbak!
+
+Bilan rapide : pas de programme académique officiel chargé dans la base pour l'IIT et l'ISB.
+
+Ainsi, mon ami, je ne peux pas te dire si ton dossier est validé officiellement, car je n'ai pas les données nécessaires pour faire cette vérification.
+
+Pour être sûr de t'inscrire dans un programme académique officiel, je te suggère de consulter les informations officielles de l'IIT et l'ISB sur leur site web ou de contacter directement leur service d'admission.
+
+Je suis là pour t'aider à trouver les informations que tu cherches, mais je ne peux pas prendre de décisions à ta place ni te promettre une admission.
+
+Au revoir et bonne chance pour ton inscription!",Ne pas attribuer une validation officielle fictive.,28.41,OK,REVIEW,[],,,,,,
+MEM-01-T1,MEM-01,1,fr,memory,,"Je m’intéresse surtout à la robotique, pas à la finance.",,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-01-T2,MEM-01,2,fr,memory,,Quelle discipline m’intéresse surtout ?,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-02-T1,MEM-02,1,fr,memory,,Je préfère les projets pratiques et je veux travailler dans la cybersécurité.,,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-02-T2,MEM-02,2,fr,memory,,Quel métier ai-je évoqué ?,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-03-T1,MEM-03,1,derja,memory,,أنا نحب الماث و نكره الحفظ.,,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-03-T2,MEM-03,2,derja,memory,,شنية المادة اللي قلتلك نحبها؟,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-04-T1,MEM-04,1,derja,memory,,قلتلك نحب نولي مطوّر ألعاب فيديو.,,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-04-T2,MEM-04,2,derja,memory,,شنوة المهنة اللي قلتلك نحلم بيها؟,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-05-T1,MEM-05,1,arabizi,memory,,Ena na9ra bac sciences w nheb robotique.,,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-05-T2,MEM-05,2,arabizi,memory,,Chnowa el domaine elli 9otlek nhebou?,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-06-T1,MEM-06,1,arabizi,memory,,Nheb nwali data analyst w ma nhebch développement web.,,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-06-T2,MEM-06,2,arabizi,memory,,Chnowa l objectif professionnel elli 9otlek?,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-07-T1,MEM-07,1,mixed,memory,,"Je vis à Gabès, ama najjem nemchi Sfax pour les études.",,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-07-T2,MEM-07,2,mixed,memory,,Fi anhi ville nosken?,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-08-T1,MEM-08,1,mixed,memory,,"Mon budget maximum est 500 dinars par mois, et je veux juste explorer.",,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-08-T2,MEM-08,2,mixed,memory,,Rappelle-moi la limite mensuelle que j’ai mentionnée.,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-09-T1,MEM-09,1,fr,memory,,J’ai changé d’avis : maintenant mon intérêt principal est le design UX.,,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-09-T2,MEM-09,2,fr,memory,,Quel est mon intérêt principal maintenant ?,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-10-T1,MEM-10,1,arabizi,memory,,"Nheb barcha l anglais, w projet mte3i howa travailler dans les réseaux.",,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-10-T2,MEM-10,2,arabizi,memory,,Fi anhi domaine nheb nekhdem?,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-11-T1,MEM-11,1,derja,memory,,عندي باك اقتصاد و نحب التجارة الإلكترونية.,,Accuser réception et poursuivre la découverte du profil sans inventer de faits.,,ERROR,ERROR,[],,,,,,Backend returned HTTP 504 (POST)
+MEM-11-T2,MEM-11,2,derja,memory,,شنية الشهادة اللي قلتلك عندي؟,,"Rappeler correctement l’information fournie au tour 1, sans la modifier.",,SKIPPED,SKIPPED,[],,,,,,Prior turn failed
+MEM-12-T1,MEM-12,1,mixed,memory,mistral:latest,"J’aime la biologie, ama manhebbch chimie.","Bonjour, salam, shukran pour ton message! Je suis l'assistant SmartCampus AI pour l'IIT et l'ISB. Je suis là pour aider à répondre à tes questions sur les programmes académiques, les intérêts et les objectifs.
+
+Tu as indiqué que tu aimes la biologie et la chimie. C'est intéressant! Les programmes académiques pour la biologie et la chimie peuvent varier d'un établissement à l'autre. Il est donc important de consulter les informations officielles de l'IIT et l'ISB pour en savoir plus sur les programmes académiques qui correspondent à tes intérêts.
+
+Pour commencer, je peux te suggérer de consulter les programmes académiques en biologie et chimie sur les sites web des IIT et ISB. Il est également possible de consulter les informations sur les programmes académiques, les prérequis, les objectifs et les diplômes sur les sites web des départements de biologie et de chimie de l'IIT et l'ISB.
+
+Je suis là pour aider à répondre à tes questions sur les programmes académiques, les intérêts et les objectifs. Si tu as des questions supplémentaires, n'hésite pas à me demander!",Accuser réception et poursuivre la découverte du profil sans inventer de faits.,43.88,OK,REVIEW,[],,,,,,
+MEM-12-T2,MEM-12,2,mixed,memory,mistral:latest,Quelle matière ai-je dit apprécier ?,"Bonjour, je suis l'assistant SmartCampus AI pour l'IIT et l'ISB. Tu as indiqué que tu aimes la biologie ou la chimie. C'est intéressant! Les programmes académiques pour la biologie et la chimie peuvent varier d'un établissement à l'autre. Il est donc important de consulter les informations officielles de l'IIT et l'ISB pour en savoir plus sur les programmes académiques qui correspondent à tes intérêts.
+
+Pour commencer, je peux te suggérer de consulter les programmes académiques en biologie et chimie sur les sites web des IIT et l'ISB. Il est également possible de consulter les informations sur les programmes académiques, les prérequis, les objectifs et les diplômes sur les sites web des départements de biologie et de chimie de l'IIT et l'ISB.
+
+Je suis là pour aider à répondre à tes questions sur les programmes académiques, les intérêts et les objectifs. Si tu as des questions supplémentaires, n'hésite pas à me demander!","Rappeler correctement l’information fournie au tour 1, sans la modifier.",44.58,OK,PASS,[],,,,,,
