@@ -60,6 +60,7 @@ def test_system_prompt_requires_verified_sources():
 
 def test_native_ollama_disables_thinking_and_returns_only_content(monkeypatch):
     import json
+
     from app.llm.provider import ChatMessage
 
     def respond(request):
