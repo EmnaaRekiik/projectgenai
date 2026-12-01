@@ -1,2 +1,6 @@
 # Model responses are not source code; keep local evaluations private.
 results/
+
+archive_*/
+results_essais_invalides*/
+compare_*.txt
