@@ -77,6 +77,7 @@ stateDiagram-v2
 ```
 
 - Le diplôme et l'établissement d'origine sont obligatoires.
+- Le rapport de comparaison est indicatif, enregistré avec le dossier et ne modifie pas son état ; les volumes horaires sont signalés comme non comparables tant que le catalogue ne les fournit pas.
 - Une équivalence n'est **jamais** décidée par l'IA : `ACCEPTED` et `REFUSED` sont réservés au responsable.
 
 ### 3.3 Rendez-vous (`appointments`)
@@ -95,7 +96,9 @@ stateDiagram-v2
 ```
 
 - Contrainte de base : `ends_at > starts_at`.
-- Les invitations et rappels sont envoyés par e-mail ; l'envoi dépend de la configuration SMTP.
+- Les créneaux `appointment_slots` sont `AVAILABLE`, `BOOKED` ou `CANCELLED`. La réservation d'un créneau disponible crée le rendez-vous confirmé dans une transaction atomique ; un créneau réservé ne peut pas être pris une seconde fois.
+- Le candidat peut annuler son rendez-vous ; si le créneau est futur, il redevient disponible. La suppression du compte libère aussi les créneaux futurs associés.
+- Les invitations et rappels par e-mail restent prévus par le processus, mais ne sont pas encore envoyés par ces API.
 
 ### 3.4 Entretien (`interview_results`)
 
@@ -111,7 +114,9 @@ stateDiagram-v2
 
 - Un seul résultat par rendez-vous (`uq_interview_appointment`).
 - La décision (`ADMITTED`, `WAITLIST`, `REFUSED`, `INFO_NEEDED`) n'est autorisée que si le statut est `RESULT_RECORDED`.
-- Le score du QCM est compris entre 0 et 100.
+- Le score du QCM est compris entre 0 et 100 et ne couvre que les réponses objectives.
+- Les réponses libres sont signalées pour évaluation humaine ; la décision finale ne peut être enregistrée qu'après la revue des réponses concernées.
+- Le flux livré pour SA-78 à SA-80 couvre la banque de questions, le QCM progressif et le rapport. L'état `HELD` décrit l'étape d'entretien en personne et n'est pas encore piloté par cette API.
 
 ## 4. Transitions : qui, quand, quelle notification
 
@@ -142,27 +147,28 @@ stateDiagram-v2
 
 | De → vers | Déclencheur | Condition | Notification |
 |---|---|---|---|
-| (création) → PROPOSED | Responsable entretien ou agent IA (IA possible) | Préinscription au moins `COMPLETE` ; créneau libre, dans les règles autorisées | Invitation au candidat |
-| PROPOSED → CONFIRMED | Candidat | Acceptation | Confirmation aux deux parties ; rappel avant la date |
-| CONFIRMED → RESCHEDULED → CONFIRMED | Candidat ou responsable | Nouveau créneau accepté | Nouvelle invitation |
-| PROPOSED, CONFIRMED → CANCELLED | Candidat ou responsable | À tout moment avant la date | Autre partie informée |
-| CONFIRMED → COMPLETED | Responsable entretien | Rendez-vous tenu | Aucune |
+| (création) → AVAILABLE | Responsable entretien | Créneau futur dans son périmètre | Aucune notification API |
+| AVAILABLE → BOOKED / rendez-vous `CONFIRMED` | Candidat | Réservation atomique ; préinscription facultative, si fournie, admissible et du même établissement | Aucune notification API |
+| BOOKED → AVAILABLE | Candidat | Annulation avant l'heure du rendez-vous | Aucune notification API |
+| AVAILABLE → CANCELLED | Responsable entretien | Créneau pas encore réservé | Aucune notification API |
+| CONFIRMED → COMPLETED | Responsable entretien | Rendez-vous tenu | Transition métier, non pilotée par l'API SA-75 |
 
 ### Entretien
 
 | De → vers | Déclencheur | Condition | Notification |
 |---|---|---|---|
 | (création) → PLANNED | Système | Rendez-vous confirmé | Aucune |
-| PLANNED → QCM_SENT | Agent IA (IA possible) | QCM généré pour le parcours et le profil | Lien du QCM envoyé au candidat |
-| QCM_SENT → QCM_DONE | Candidat | QCM terminé et corrigé (`qcm_score` entre 0 et 100) | Synthèse prête pour le responsable |
-| QCM_DONE → HELD | Responsable entretien | Entretien réalisé | Aucune |
-| HELD → RESULT_RECORDED | Responsable entretien | **Décision humaine** (`ADMITTED`, `WAITLIST`, `REFUSED`, `INFO_NEEDED`) + observations | Candidat informé selon la décision |
+| (création) → QCM_SENT | Système | Questions actives sélectionnées selon la formation et les intérêts du candidat | Aucune notification API |
+| QCM_SENT → QCM_DONE | Candidat | Toutes les questions séquentielles ont reçu une réponse ; les QCM sont notés automatiquement | Rapport préparé |
+| QCM_SENT → RESULT_RECORDED | Système | Toutes les réponses sont objectives ; aucun texte libre n'attend une revue | Rapport prêt pour décision humaine |
+| QCM_DONE → RESULT_RECORDED | Responsable entretien | Toutes les réponses libres en attente ont été évaluées | Rapport complet |
+| RESULT_RECORDED → décision | Responsable entretien | **Décision humaine** (`ADMITTED`, `WAITLIST`, `REFUSED`, `INFO_NEEDED`) + observations | Aucune notification API |
 
 ### Règles transversales
 - **Consentement** : aucune donnée ne passe de visiteur à candidat sans accord explicite (conversation, profil) ; la préinscription exige un consentement horodaté.
 - **Décisions officielles** : validation de préinscription, équivalence et résultat d'entretien sont toujours humains.
 - **Relances** : un dossier inactif déclenche une relance personnalisée, tracée ; au-delà d'un seuil défini par la direction, il est confié à un conseiller humain.
-- **Suppression** : la suppression du compte candidat supprime ses demandes, son profil et ses conversations (clés étrangères en cascade).
+- **Suppression** : la suppression du compte candidat supprime ses demandes, son profil, ses conversations et les fichiers d'équivalence ; les réservations futures sont libérées.
 
 ## 5. Enchaînement global
 

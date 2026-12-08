@@ -103,6 +103,22 @@ Pour chaque programme `P`, les quatre familles de ressources ci-dessous ont les 
 
 Un candidat n'obtient **jamais** les droits `StaffBearer`. Un token candidat est distinct du token `X-Visitor-Token` utilisé sans inscription, qui reste accessible à tous. Les mots de passe sont hachés Argon2id, et les tentatives erronées sont limitées avec verrouillage temporaire.
 
+## Préinscriptions candidat (SA-74)
+
+Toutes les routes ci-dessous exigent un bearer candidat. Le candidat ne peut accéder qu'à ses propres demandes.
+
+| Méthode | URL | Comportement |
+|---|---|---|
+| POST | `/api/v1/candidates/me/preregistrations` | Crée un brouillon pour une formation publiée |
+| GET | `/api/v1/candidates/me/preregistrations` | Liste les 100 demandes les plus récentes du candidat |
+| GET | `/api/v1/candidates/me/preregistrations/{id}` | Consulte une demande propre |
+| PATCH | `/api/v1/candidates/me/preregistrations/{id}` | Change la formation d'un brouillon |
+| POST | `/api/v1/candidates/me/preregistrations/{id}/submit` | Soumet avec `{"consent": true}` ; enregistre l'heure du consentement |
+| POST | `/api/v1/candidates/me/preregistrations/{id}/cancel` | Annule une demande avant la décision humaine |
+| DELETE | `/api/v1/candidates/me/preregistrations/{id}` | Supprime uniquement un brouillon |
+
+Le compte candidat fournit les informations personnelles ; la préinscription relie le candidat à la formation choisie. Les brouillons ne nécessitent pas de consentement. La soumission le rend obligatoire, et toute demande active en double pour le même candidat et programme retourne `409`. Seules les formations publiées peuvent être sélectionnées. Les décisions `VALIDATED` et `REJECTED` restent réservées à un responsable humain.
+
 La vérification d'email est entièrement implémentée, mais son **envoi réel dépend de SMTP**. Sans SMTP, le compte peut se connecter avec `email_verified_at = null` et ne doit pas être considéré comme une identité vérifiée.
 
 ## Utilisation, sécurité, durée de vie (SA-25 / SA-26)
@@ -112,9 +128,66 @@ La vérification d'email est entièrement implémentée, mais son **envoi réel 
 - Le service Docker `retention` exécute `app.db.cleanup_loop` toutes les heures et purge les sessions expirées ainsi que les conversations enfants (cascade PostgreSQL). Il supprime aussi les sessions staff/candidats expirées, les challenges d'email expirés et les compteurs expirés.
 - Codes d'erreur pertinents : `401` token absent/expiré ; `403` rôle interdit ; `404` objet inaccessible/hors institution ; `409` doublon ou conflit ; `410` session visiteur expirée ; `422` données non valides ; `429` quota de création dépassé (en-tête `Retry-After`) ; `503` SMTP non configuré ou service indisponible.
 
-## Fichiers candidats — contrat de phase ultérieure, pas une API livrée
+## Équivalences, rendez-vous et entretiens (SA-70 à SA-80)
 
-Les documents candidat (pièce d'identité, diplôme, relevé) exigeront du stockage binaire, des consentements, antivirus, politiques d'accès, liens temporaires et quotas. **Aucun endpoint de dépôt de fichier n'est implémenté en 0.5.0** ; le futur contrat est `POST /api/v1/candidates/me/documents` (upload), `GET /api/v1/candidates/me/documents` (liste), `DELETE /api/v1/candidates/me/documents/{id}` (retrait) et consultation staff filtrée par rôle. Ce choix évite de simuler un stockage de fichiers à l'aide de métadonnées fictives. L'implémentation appartient à une phase de dossiers/préinscription distincte.
+### Dossier d'équivalence (SA-70 / SA-71 / SA-72)
+
+Toutes les routes candidat exigent `CandidateBearer` et ne retournent que les dossiers du candidat connecté.
+
+| Méthode | URL | Comportement |
+|---|---|---|
+| POST / GET | `/api/v1/candidates/me/equivalence-requests` | Crée un brouillon ou liste les dossiers du candidat |
+| GET / PATCH | `/api/v1/candidates/me/equivalence-requests/{id}` | Consulte ou corrige un dossier modifiable |
+| POST | `/api/v1/candidates/me/equivalence-requests/{id}/documents` | Dépose un formulaire multipart `document_type` + `file` |
+| PATCH / DELETE | `/api/v1/candidates/me/equivalence-requests/{id}/documents/{document_id}` | Corrige le texte extrait ou supprime le document |
+| POST | `/api/v1/candidates/me/equivalence-requests/{id}/documents/{document_id}/retry-extraction` | Relance l'extraction depuis le fichier privé |
+| POST / PATCH / DELETE | `/api/v1/candidates/me/equivalence-requests/{id}/subjects[/{subject_id}]` | Ajoute, corrige ou supprime les matières normalisées |
+| POST | `/api/v1/candidates/me/equivalence-requests/{id}/submit` | Soumet le dossier après corrections |
+| GET | `/api/v1/admin/equivalence-requests` | Liste les dossiers accessibles au personnel autorisé |
+| GET | `/api/v1/admin/equivalence-requests/{id}` | Consulte le dossier, les pièces, les matières et le rapport |
+| POST | `/api/v1/admin/equivalence-requests/{id}/compare` | Génère ou actualise le rapport indicatif |
+| POST | `/api/v1/admin/equivalence-requests/{id}/request-information` | Demande des éléments supplémentaires |
+| POST | `/api/v1/admin/equivalence-requests/{id}/decision` | Enregistre `ACCEPTED` ou `REFUSED` avec une note humaine |
+
+`document_type` vaut `TRANSCRIPT` ou `COURSE_DESCRIPTION`. Seuls les PDF et DOCX valides sont acceptés ; la taille maximale est configurable (`CANDIDATE_DOCUMENT_MAX_BYTES`, 10 MiB par défaut). Le stockage est privé sur le volume Docker `candidate_documents` (ou `CANDIDATE_DOCUMENTS_DIR` hors Docker). Les réponses ne révèlent jamais le chemin interne du fichier. `extraction_status` distingue `SUCCEEDED`, `INCOMPLETE` et `FAILED`; le candidat peut corriger le texte et les champs structurés avant la soumission. Les documents sont supprimés lors du retrait individuel ou de la suppression du compte candidat.
+
+Le rapport compare une seule fois chaque matière candidate et chaque matière officielle vérifiée. Le score de paire utilise la similarité titre/contenu (75 %) et, lorsque les deux valeurs existent, les crédits (25 %), avec un seuil indicatif de 35 %. Les cours non appariés sont exposés comme matières manquantes. Le schéma catalogue actuel ne fournit pas d'heures officielles de cours ; le rapport le signale explicitement et ne prétend pas comparer les volumes horaires. Le score et les rapprochements sont indicatifs seulement : ils ne changent jamais l'état du dossier. Une décision appartient exclusivement à un responsable autorisé, limité à son établissement sauf rôle global.
+
+### Créneaux et réservations (SA-75)
+
+| Méthode | URL | Accès et comportement |
+|---|---|---|
+| POST / GET | `/api/v1/admin/appointment-slots` | Personnel autorisé crée des créneaux futurs ou consulte ceux de son périmètre |
+| POST | `/api/v1/admin/appointment-slots/{slot_id}/cancel` | Annule un créneau encore disponible |
+| GET | `/api/v1/admin/appointments?status=CONFIRMED` | Personnel autorisé consulte les rendez-vous de son périmètre |
+| GET | `/api/v1/candidates/me/appointment-slots?institution_id=UUID` | Candidat connecté consulte les créneaux futurs ouverts |
+| GET | `/api/v1/candidates/me/appointments` | Liste les rendez-vous du candidat |
+| POST | `/api/v1/candidates/me/appointments` | Réserve un `slot_id`, éventuellement lié à une préinscription admissible |
+| POST | `/api/v1/candidates/me/appointments/{appointment_id}/cancel` | Annule sa réservation ; le créneau futur redevient réservable |
+
+Les créneaux ont les états `AVAILABLE`, `BOOKED`, `CANCELLED`. La réservation réclame atomiquement un créneau encore ouvert et futur ; un index unique partiel protège également contre une double réservation concurrente. Les préinscriptions liées doivent appartenir au candidat, être soumises/complètes/validées et viser le même établissement. Les rendez-vous restent privés au candidat ; les écritures du personnel sont limitées par rôle et établissement.
+
+### Banque de questions et progression (SA-78 / SA-79)
+
+| Méthode | URL | Accès et comportement |
+|---|---|---|
+| POST / GET | `/api/v1/admin/programs/{program_id}/interview-questions` | Personnel autorisé crée ou consulte la banque ciblée par formation |
+| PATCH | `/api/v1/admin/programs/{program_id}/interview-questions/{question_id}/activation` | Active ou désactive une question sans effacer l'historique |
+| POST | `/api/v1/candidates/me/appointments/{appointment_id}/interview/start` | Démarre une seule session pour un rendez-vous confirmé et une préinscription |
+| GET | `/api/v1/candidates/me/appointments/{appointment_id}/interview/next` | Reprend la progression et renvoie la prochaine question |
+| POST | `/api/v1/candidates/me/appointments/{appointment_id}/interview/answers` | Enregistre la réponse à la question courante |
+
+Chaque question stocke type (`OBJECTIVE` ou `FREE_TEXT`), difficulté, compétence, critères, points, réponse de référence et, pour les QCM, choix et clé de correction. La sélection est propre au programme et privilégie les compétences correspondant aux intérêts déclarés du candidat ; au plus 10 questions actives sont présentées. L'API candidat ne révèle ni réponse de référence, ni critère d'évaluation, ni clé QCM. La progression est ordonnée et une réponse ne peut pas sauter la question courante.
+
+### Évaluation et rapport (SA-80)
+
+| Méthode | URL | Comportement |
+|---|---|---|
+| GET | `/api/v1/admin/interviews/appointments/{appointment_id}/report` | Rapport détaillé, compétences, forces, difficultés et réponses à relire |
+| POST | `/api/v1/admin/interviews/results/{result_id}/answers/{answer_id}/review` | Note humaine obligatoire pour une réponse libre, score plafonné aux points |
+| POST | `/api/v1/admin/interviews/results/{result_id}/decision` | Décision humaine `ADMITTED`, `WAITLIST`, `REFUSED` ou `INFO_NEEDED` |
+
+Les QCM sont corrigés automatiquement par correspondance exacte de la clé et produisent un score uniquement pour la partie objective. Une réponse libre ne reçoit aucun score automatique : elle est signalée pour relecture, et le rapport de compétences reste en attente tant qu'elle n'a pas été évaluée par un responsable. Le rapport classe chaque compétence (`STRONG`, `DEVELOPING`, `NEEDS_IMPROVEMENT` ou `PENDING_HUMAN_REVIEW`) et expose les forces/difficultés. Ni le score automatique ni le rapport ne choisissent une décision d'admission.
 
 ---
 

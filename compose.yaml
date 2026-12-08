@@ -47,8 +47,12 @@ services:
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-45}
       LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-500}
       LLM_CONTEXT_MESSAGES: ${LLM_CONTEXT_MESSAGES:-12}
+      CANDIDATE_DOCUMENTS_DIR: /var/lib/smartcampus/candidate-documents
+      CANDIDATE_DOCUMENT_MAX_BYTES: ${CANDIDATE_DOCUMENT_MAX_BYTES:-10485760}
     ports:
       - "127.0.0.1:8001:8000"
+    volumes:
+      - candidate_documents:/var/lib/smartcampus/candidate-documents
     depends_on:
       db:
         condition: service_healthy
@@ -78,3 +82,4 @@ services:
 
 volumes:
   postgres_data:
+  candidate_documents:
