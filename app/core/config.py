@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = Field(default=500, ge=64, le=1500)
     llm_context_messages: int = Field(default=12, ge=1, le=30)
     llm_max_response_chars: int = Field(default=8000, ge=500, le=16000)
+    candidate_documents_dir: str = "var/candidate-documents"
+    candidate_document_max_bytes: int = Field(default=10_485_760, ge=1024, le=26_214_400)
 
     @field_validator("database_url")
     @classmethod

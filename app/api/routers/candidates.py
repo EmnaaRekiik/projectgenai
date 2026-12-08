@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -21,7 +21,10 @@ from app.core.config import Settings, get_settings
 from app.core.rate_limit import throttle_client
 from app.core.security import utc_aware
 from app.db.session import get_db
+from app.models.admission import Appointment, EquivalenceRequest
+from app.models.appointment_slot import AppointmentSlot
 from app.models.candidate import CandidateEmailToken, CandidateSession, CandidateUser
+from app.models.equivalence import EquivalenceDocument
 from app.schemas.candidate import (
     CandidateLogin,
     CandidateOut,
@@ -31,6 +34,7 @@ from app.schemas.candidate import (
     CandidateTokenOut,
     VerifyEmail,
 )
+from app.services.candidate_documents import delete_candidate_file
 
 router = APIRouter(prefix="/candidates", tags=["Comptes candidats"])
 candidate_bearer = HTTPBearer(
@@ -322,7 +326,37 @@ def verify_email(payload: VerifyEmail, db: Session = Depends(get_db)):
     summary="Permanently delete your candidate account and revoke its sessions",
 )
 def delete_me(
-    identity: CandidateIdentity = Depends(require_candidate), db: Session = Depends(get_db)
+    identity: CandidateIdentity = Depends(require_candidate),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
 ):
+    now = datetime.now(timezone.utc)
+    storage_keys = list(
+        db.scalars(
+            select(EquivalenceDocument.storage_key)
+            .join(
+                EquivalenceRequest,
+                EquivalenceRequest.id == EquivalenceDocument.equivalence_request_id,
+            )
+            .where(EquivalenceRequest.candidate_id == identity.user.id)
+        )
+    )
+    active_slots = (
+        select(Appointment.slot_id)
+        .join(AppointmentSlot, AppointmentSlot.id == Appointment.slot_id)
+        .where(
+            Appointment.candidate_id == identity.user.id,
+            Appointment.status == "CONFIRMED",
+            AppointmentSlot.status == "BOOKED",
+            AppointmentSlot.starts_at > now,
+        )
+    )
+    db.execute(
+        update(AppointmentSlot)
+        .where(AppointmentSlot.id.in_(active_slots))
+        .values(status="AVAILABLE", updated_at=now)
+    )
     db.delete(identity.user)
     db.commit()
+    for storage_key in storage_keys:
+        delete_candidate_file(settings.candidate_documents_dir, storage_key)
