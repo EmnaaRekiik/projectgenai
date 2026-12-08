@@ -18,7 +18,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot '..'))
-$base = 'http://127.0.0.1:8001/api/v1'
+$base = 'http://127.0.0.1:8003/api/v1'
 $llmVars = @('LLM_PROVIDER', 'LLM_BASE_URL', 'LLM_MODEL', 'LLM_API_KEY')
 
 function Wait-ApiReady {

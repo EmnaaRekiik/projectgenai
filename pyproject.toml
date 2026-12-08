@@ -28,7 +28,7 @@ dev = ["pytest>=8,<10", "httpx>=0.27,<1",
 include = ["app*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "evaluation/tests"]
 addopts = "-ra"
 
 [tool.ruff]

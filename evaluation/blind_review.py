@@ -35,7 +35,13 @@ def _pick_run(runs: list[Path], which: str) -> Path:
 
 
 def prepare(
-    results_dir: Path, profiles: list[str] | None, which: str, seed: int, delimiter: str
+    results_dir: Path,
+    profiles: list[str] | None,
+    which: str,
+    seed: int,
+    delimiter: str,
+    *,
+    force: bool = False,
 ) -> tuple[Path, Path]:
     found = discover(results_dir)
     names = profiles or sorted(found)
@@ -86,6 +92,18 @@ def prepare(
         out_rows.append(entry)
     csv_path = results_dir / "blind_review.csv"
     key_path = results_dir / "blind_key.json"
+    if csv_path.exists() or key_path.exists():
+        if not force:
+            raise SystemExit("Review already exists; use --force to replace it with a backup.")
+        from datetime import datetime, timezone
+
+        suffix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
+        for path in (csv_path, key_path):
+            if path.exists():
+                backup = path.with_name(path.name + ".bak")
+                if backup.exists():
+                    backup = path.with_name(path.name + ".bak." + suffix)
+                shutil.copy2(path, backup)
     with csv_path.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(out_rows[0]), delimiter=delimiter)
         writer.writeheader()
@@ -111,7 +129,7 @@ def _read_filled(path: Path) -> list[dict[str, str]]:
         ) from exc
     header = text.splitlines()[0] if text else ""
     delimiter = ";" if header.count(";") >= header.count(",") else ","
-    return list(csv.DictReader(text.splitlines(), delimiter=delimiter))
+    return list(csv.DictReader(text.splitlines(keepends=True), delimiter=delimiter))
 
 
 def _valid(value: str, where: str) -> str:
@@ -191,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "prepare":
         csv_path, key_path = prepare(
-            args.results_dir, args.profiles, args.which, args.seed, args.delimiter
+            args.results_dir, args.profiles, args.which, args.seed, args.delimiter, force=args.force
         )
         print(f"Wrote {csv_path}\nWrote {key_path} (do NOT open it before scoring)")
     else:

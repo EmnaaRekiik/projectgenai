@@ -9,3 +9,7 @@ __pycache__
 .ruff_cache
 tests
 *.db
+
+private_backups
+*.dump
+evaluation/results

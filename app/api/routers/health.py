@@ -17,27 +17,18 @@ def ready(db: Session = Depends(get_db)) -> dict[str, str]:
     try:
         db.execute(text("SELECT 1"))
         inspector = inspect(db.get_bind())
-        required = (
-            "institutions",
-            "programs",
-            "visitor_sessions",
-            "conversation_messages",
-            "staff_users",
-            "staff_sessions",
-            "program_specializations",
-            "program_courses",
-            "program_admission_rules",
-            "program_tuition",
-            "candidate_users",
-            "candidate_sessions",
-            "candidate_email_tokens",
-            "rate_limit_buckets",
-        )
-        if not all(inspector.has_table(table) for table in required):
-            raise RuntimeError("Required migrations have not been applied")
-        visitor_columns = {column["name"] for column in inspector.get_columns("visitor_sessions")}
-        if not {"chat_request_id", "chat_lease_until"}.issubset(visitor_columns):
-            raise RuntimeError("Chat migration 0003 has not been applied")
+        from app.db.base import Base
+
+        for table in Base.metadata.sorted_tables:
+            if not inspector.has_table(table.name):
+                raise RuntimeError(f"Missing table {table.name}")
+            existing = {c["name"] for c in inspector.get_columns(table.name)}
+            if not set(table.columns.keys()).issubset(existing):
+                raise RuntimeError(f"Missing columns in {table.name}")
+        if db.get_bind().dialect.name == "postgresql":
+            heads = set(db.execute(text("SELECT version_num FROM alembic_version")).scalars())
+            if heads != {"0012_s1_stabilization"}:
+                raise RuntimeError("Unexpected migration head")
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Database or schema not ready") from exc
     return {

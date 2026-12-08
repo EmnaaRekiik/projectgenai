@@ -1,3 +1,5 @@
+# Sprint 1 stabilization — read docs/STABILIZATION.md first
+
 # SmartCampus AI — Backend v0.5.0 (backend backlog gap completion)
 
 This project is the FastAPI/PostgreSQL backend for the IIT/ISB SmartCampus AI orientation project. It preserves the existing working Qwen/Ollama conversation integration while adding the previously missing academic catalogue, candidate authentication and scheduled retention features.
@@ -33,7 +35,7 @@ docker compose ps
 .\scripts\smoke_chat.ps1
 ```
 
-Expected migration: `0007_abuse_limits (head)`. Expected running services: `db`, `api` and `retention` (`api` and `db` healthy). The new smoke script prompts for the **existing** platform administrator email and password. **Do not bootstrap another administrator or rotate the existing key as part of this upgrade.**
+Expected migration: `0012_s1_stabilization (head)`. Expected running services: `db`, `api` and `retention` (`api` and `db` healthy). The new smoke script prompts for the **existing** platform administrator email and password. **Do not bootstrap another administrator or rotate the existing key as part of this upgrade.**
 
 ```powershell
 docker compose logs --tail=50 retention
@@ -43,7 +45,7 @@ You should see a retention-job result. The service checks for expired data hourl
 
 ## Explore in Swagger
 
-Open **http://127.0.0.1:8001/docs**. Useful groups:
+Open **http://127.0.0.1:8003/docs**. Useful groups:
 
 - `POST /api/v1/candidates/register` and `POST /api/v1/candidates/login` — candidate self-service; candidate bearer is **not** staff bearer.
 - `/api/v1/admin/programs/{program_id}/specializations`, `/courses`, `/admission-rules`, `/tuition` — read, create, edit and remove details with authorized staff bearer.

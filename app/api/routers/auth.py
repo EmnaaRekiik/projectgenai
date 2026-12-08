@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.auth.passwords import check_password, hash_password
 from app.auth.tokens import digest_token, generate_token
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import throttle_client
 from app.core.security import StaffIdentity, require_bootstrap_key, require_staff, utc_aware
 from app.db.session import get_db
 from app.models.staff import StaffRole, StaffSession, StaffUser
@@ -67,9 +68,18 @@ def bootstrap_first_admin(payload: StaffCreate, db: Session = Depends(get_db)) -
 )
 def login(
     payload: StaffLogin,
+    request: Request,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> StaffTokenOut:
+    throttle_client(
+        db,
+        request,
+        settings,
+        action="staff_login",
+        limit=settings.staff_login_attempts_per_hour,
+        period_seconds=3600,
+    )
     now = datetime.now(timezone.utc)
     # Row lock also makes lockout counters safe with concurrent logins in PostgreSQL.
     user = db.scalar(

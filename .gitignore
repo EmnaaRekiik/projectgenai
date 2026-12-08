@@ -22,3 +22,6 @@ evaluation/results/
 
 evaluation/models.json
 evaluation/results/
+
+private_backups/
+*.dump

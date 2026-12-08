@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /service
+COPY pyproject.toml ./
+COPY app ./app
+COPY migrations ./migrations
+COPY alembic.ini ./
+COPY evaluation ./evaluation
+COPY docs ./docs
+RUN pip install --no-cache-dir '.[dev]'
+# tests/ is bind-mounted read-only by validation script, avoiding the base .dockerignore rule.

@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     smtp_password: str | None = None
     visitor_session_ttl_hours: int = Field(default=24, ge=1, le=168)
     visitor_max_messages: int = Field(default=200, ge=1, le=1000)
+    staff_login_attempts_per_hour: int = Field(default=60, ge=1, le=10000)
+    chat_requests_per_hour: int = Field(default=90, ge=1, le=10000)
+    candidate_max_messages: int = Field(default=400, ge=2, le=2000)
     llm_base_url: str | None = None
     llm_provider: Literal["openai", "ollama"] = "openai"
     llm_model: str | None = None

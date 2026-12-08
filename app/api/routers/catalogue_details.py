@@ -12,6 +12,11 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.catalogue_policy import (
+    official_source_condition,
+    public_program_visible,
+    reserved_source,
+)
 from app.core.security import (
     StaffIdentity,
     require_catalogue_editor,
@@ -44,17 +49,20 @@ from app.schemas.catalogue_detail import (
     TuitionOut,
     TuitionPatch,
 )
-from app.schemas.program import ProgramStatus
 
 public = APIRouter(prefix="/programs", tags=["Catalogue académique public"])
 admin = APIRouter(prefix="/admin/programs", tags=["Détails académiques : administration"])
 
 
 def _parent(
-    db: Session, program_id: uuid.UUID, identity: StaffIdentity | None = None, public_only=False
+    db: Session,
+    program_id: uuid.UUID,
+    identity: StaffIdentity | None = None,
+    public_only=False,
+    demo=False,
 ):
     program = db.get(Program, program_id)
-    if program is None or (public_only and program.status != ProgramStatus.PUBLISHED.value):
+    if program is None or (public_only and not public_program_visible(db, program_id, demo)):
         raise HTTPException(status_code=404, detail="Programme not found")
     if identity is not None:
         require_same_institution(identity, program.institution_id)
@@ -150,9 +158,11 @@ def official_and_valid_now(model, now=None):
     return conditions
 
 
-def _public_list(db, program_id, model, limit, offset):
-    _parent(db, program_id, public_only=True)
+def _public_list(db, program_id, model, limit, offset, demo=False):
+    _parent(db, program_id, public_only=True, demo=demo)
     stmt = select(model).where(model.program_id == program_id, *official_and_valid_now(model))
+    if not demo:
+        stmt = stmt.where(official_source_condition(model))
     return list(db.scalars(stmt.order_by(model.created_at, model.id).offset(offset).limit(limit)))
 
 
@@ -170,16 +180,20 @@ def _admin_list(db, program_id, model, identity, limit, offset):
 
 
 def _create(db, program_id, model, payload, identity):
-    _parent(db, program_id, identity)
+    parent = _parent(db, program_id, identity)
     item = model(program_id=program_id, **_translate(payload.model_dump(exclude_unset=True)))
     _validate_effective(item)
     _verify(item)
+    if not parent.is_demo and reserved_source(item.official_source_url):
+        raise HTTPException(
+            status_code=422, detail="Fictitious source not allowed in official scope"
+        )
     db.add(item)
     return _commit(db, item)
 
 
 def _patch(db, program_id, item_id, model, payload, identity):
-    _parent(db, program_id, identity)
+    parent = _parent(db, program_id, identity)
     item = _item(db, program_id, item_id, model)
     changes = _translate(payload.model_dump(exclude_unset=True))
     # Content fields: editing one removes the verified badge. Management fields
@@ -219,15 +233,24 @@ def _patch(db, program_id, item_id, model, payload, identity):
     }
     if any(changes.get(field, "no-change") is None for field in required):
         raise HTTPException(status_code=422, detail="Required field cannot be null")
-    # No stale 'verified' badge after editing a value. Require re-verification.
-    if (
-        immutable.intersection(changes) or "official_source_url" in changes
-    ) and "verified_at" not in changes:
+    # An already verified item cannot reuse its approval when substantive content changes.
+    changed = any(
+        key in changes and changes[key] != getattr(item, key)
+        for key in immutable | {"official_source_url"}
+    )
+    if changed and item.verified_at is not None:
+        changes.pop("verified_at", None)
+        item.verified_at = None
+    elif changed and "verified_at" not in changes:
         item.verified_at = None
     for field, value in changes.items():
         setattr(item, field, value)
     _validate_effective(item)
     _verify(item)
+    if not parent.is_demo and reserved_source(item.official_source_url):
+        raise HTTPException(
+            status_code=422, detail="Fictitious source not allowed in official scope"
+        )
     return _commit(db, item)
 
 
@@ -235,7 +258,11 @@ def _delete(db, program_id, item_id, model, identity):
     _parent(db, program_id, identity)
     item = _item(db, program_id, item_id, model)
     db.delete(item)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Academic detail is still referenced") from exc
     return Response(status_code=204)
 
 
@@ -253,8 +280,9 @@ def public_specializations(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
+    demo: bool = False,
 ):
-    return _public_list(db, program_id, ProgramSpecialization, limit, offset)
+    return _public_list(db, program_id, ProgramSpecialization, limit, offset, demo)
 
 
 @admin.get(
@@ -311,8 +339,9 @@ def public_courses(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
+    demo: bool = False,
 ):
-    return _public_list(db, program_id, ProgramCourse, limit, offset)
+    return _public_list(db, program_id, ProgramCourse, limit, offset, demo)
 
 
 @admin.get(
@@ -369,8 +398,9 @@ def public_admission_rules(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
+    demo: bool = False,
 ):
-    return _public_list(db, program_id, ProgramAdmissionRule, limit, offset)
+    return _public_list(db, program_id, ProgramAdmissionRule, limit, offset, demo)
 
 
 @admin.get(
@@ -427,8 +457,9 @@ def public_tuition(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
+    demo: bool = False,
 ):
-    return _public_list(db, program_id, ProgramTuition, limit, offset)
+    return _public_list(db, program_id, ProgramTuition, limit, offset, demo)
 
 
 @admin.get(
@@ -485,8 +516,9 @@ def public_payment_terms(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
+    demo: bool = False,
 ):
-    return _public_list(db, program_id, ProgramPaymentTerm, limit, offset)
+    return _public_list(db, program_id, ProgramPaymentTerm, limit, offset, demo)
 
 
 @admin.get(

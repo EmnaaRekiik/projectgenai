@@ -1,33 +1,49 @@
+name: smartcampus-sprint1-final
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
-    ports:
-      - "127.0.0.1:${POSTGRES_HOST_PORT:-55432}:5432"
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?required}
+      APP_PASSWORD: ${APP_PASSWORD:?required}
+      RETENTION_PASSWORD: ${RETENTION_PASSWORD:?required}
+    ports: ["127.0.0.1:${POSTGRES_HOST_PORT:-55434}:5432"]
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./db_init/10-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
-      retries: 15
-      start_period: 10s
-
-  api:
-    image: smartcampus-ai-api:local
+      retries: 20
+  migrate:
+    image: smartcampus-sprint1-final:local
     build: .
+    pull_policy: never
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: sc_migrator
+      DB_PASSWORD: ${MIGRATION_PASSWORD:?required}
+      DB_NAME: ${POSTGRES_DB:?required}
+    command: ["sh", "-c", "python -m alembic upgrade head && python -m alembic check && python -m app.db.stabilization_grants"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    image: smartcampus-sprint1-final:local
+    pull_policy: never
     restart: unless-stopped
     environment:
       DB_HOST: db
       DB_PORT: 5432
-      DB_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-      DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB}
-      ADMIN_API_KEY: ${ADMIN_API_KEY:?Set ADMIN_API_KEY in .env}
+      DB_USER: sc_app
+      DB_PASSWORD: ${APP_PASSWORD:?required}
+      DB_NAME: ${POSTGRES_DB:?required}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?required}
       STAFF_SESSION_TTL_HOURS: ${STAFF_SESSION_TTL_HOURS:-12}
       CANDIDATE_SESSION_TTL_HOURS: ${CANDIDATE_SESSION_TTL_HOURS:-12}
       VISITOR_SESSION_TTL_HOURS: ${VISITOR_SESSION_TTL_HOURS:-24}
@@ -35,46 +51,45 @@ services:
       VISITOR_CREATIONS_PER_HOUR: ${VISITOR_CREATIONS_PER_HOUR:-300}
       CANDIDATE_REGISTRATIONS_PER_HOUR: ${CANDIDATE_REGISTRATIONS_PER_HOUR:-10}
       CANDIDATE_LOGIN_ATTEMPTS_PER_HOUR: ${CANDIDATE_LOGIN_ATTEMPTS_PER_HOUR:-60}
+      STAFF_LOGIN_ATTEMPTS_PER_HOUR: ${STAFF_LOGIN_ATTEMPTS_PER_HOUR:-60}
+      CHAT_REQUESTS_PER_HOUR: ${CHAT_REQUESTS_PER_HOUR:-90}
+      CANDIDATE_MAX_MESSAGES: ${CANDIDATE_MAX_MESSAGES:-400}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_FROM: ${SMTP_FROM:-}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
-      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-45}
-      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-500}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-240}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-256}
       LLM_CONTEXT_MESSAGES: ${LLM_CONTEXT_MESSAGES:-12}
-    ports:
-      - "127.0.0.1:8001:8000"
+    ports: ["127.0.0.1:8003:8000"]
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=5)"]
       interval: 10s
-      timeout: 4s
-      retries: 5
+      timeout: 6s
+      retries: 10
       start_period: 20s
-
   retention:
-    image: smartcampus-ai-api:local
+    image: smartcampus-sprint1-final:local
+    pull_policy: never
     restart: unless-stopped
     command: ["python", "-m", "app.db.cleanup_loop"]
     environment:
       DB_HOST: db
       DB_PORT: 5432
-      DB_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-      DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB}
+      DB_USER: sc_retention
+      DB_PASSWORD: ${RETENTION_PASSWORD:?required}
+      DB_NAME: ${POSTGRES_DB:?required}
       RETENTION_INTERVAL_SECONDS: ${RETENTION_INTERVAL_SECONDS:-3600}
     depends_on:
       api:
         condition: service_healthy
-      db:
-        condition: service_healthy
-
 volumes:
   postgres_data:

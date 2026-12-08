@@ -1,7 +1,9 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routers import (
     auth,
+    candidate_chat,
     candidate_conversations,
     candidates,
     catalogue_details,
@@ -38,6 +40,13 @@ def create_app() -> FastAPI:
     app.include_router(catalogue_details.admin, prefix="/api/v1")
     app.include_router(candidates.router, prefix="/api/v1")
     app.include_router(candidate_conversations.router, prefix="/api/v1")
+    app.include_router(candidate_chat.router, prefix="/api/v1")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "X-Visitor-Token", "X-Admin-Key"],
+    )
     return app
 
 

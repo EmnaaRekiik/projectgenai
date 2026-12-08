@@ -23,6 +23,7 @@ class ProgramCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     institution_id: uuid.UUID
+    is_demo: bool = False
     code: str = Field(min_length=2, max_length=50, pattern=r"^[A-Z0-9][A-Z0-9_-]*$")
     title: str = Field(min_length=2, max_length=180)
     level: Level
@@ -67,6 +68,7 @@ class ProgramOut(BaseModel):
 
     id: uuid.UUID
     institution_id: uuid.UUID
+    is_demo: bool = False
     code: str
     title: str
     level: Level

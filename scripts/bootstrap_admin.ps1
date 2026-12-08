@@ -1,7 +1,7 @@
 # One-time bootstrap, all passwords remain in memory and are never written to disk.
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot '..'))
-$base = 'http://127.0.0.1:8001/api/v1'
+$base = 'http://127.0.0.1:8003/api/v1'
 $line = Get-Content '.env' | Where-Object { $_ -match '^ADMIN_API_KEY=' } | Select-Object -First 1
 if (-not $line) { throw 'ADMIN_API_KEY not configured in .env.' }
 $key = $line.Substring('ADMIN_API_KEY='.Length).Trim()

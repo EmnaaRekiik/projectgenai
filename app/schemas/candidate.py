@@ -32,6 +32,7 @@ class CandidateOut(BaseModel):
     display_name: str
     is_active: bool
     email_verified_at: datetime | None
+    verification_delivery: str | None = None
     education_level: str | None
     interests: list[str]
     career_goal: str | None

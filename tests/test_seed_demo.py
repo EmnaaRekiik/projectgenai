@@ -53,7 +53,7 @@ def counts(db):
 
 
 def public_items(client):
-    return client.get(PUBLIC, params={"limit": 100}).json()["items"]
+    return client.get(PUBLIC, params={"limit": 100, "demo": True}).json()["items"]
 
 
 def test_refuses_to_create_staff_when_no_administrator_exists(db):
@@ -109,16 +109,23 @@ def test_publish_makes_demo_data_visible_with_fictitious_source_and_hides_expire
     seed_demo(db, publish=True, with_staff=False)
     items = public_items(client)
     assert len(items) == 5
+    assert client.get(PUBLIC).json()["items"] == []
     assert all(p["code"].startswith("DEMO-") and p["title"].startswith("[DÉMO]") for p in items)
     assert all(p["official_source_url"] == demo_data.DEMO_SOURCE_URL for p in items)
     program = items[0]
-    tuition = client.get(f"{PUBLIC}/{program['id']}/tuition").json()
+    tuition = client.get(f"{PUBLIC}/{program['id']}/tuition", params={"demo": True}).json()
     assert (
         len(tuition) == 1 and "précédente" not in tuition[0]["label"]
     )  # last year's tariff has expired
-    assert len(client.get(f"{PUBLIC}/{program['id']}/payment-terms").json()) == 2
-    assert len(client.get(f"{PUBLIC}/{program['id']}/admission-rules").json()) == 3
-    assert client.get(f"{PUBLIC}/{program['id']}/courses").json()
+    assert (
+        len(client.get(f"{PUBLIC}/{program['id']}/payment-terms", params={"demo": True}).json())
+        == 2
+    )
+    assert (
+        len(client.get(f"{PUBLIC}/{program['id']}/admission-rules", params={"demo": True}).json())
+        == 3
+    )
+    assert client.get(f"{PUBLIC}/{program['id']}/courses", params={"demo": True}).json()
 
 
 def test_publishing_after_a_draft_run_publishes_existing_rows(client, db):
