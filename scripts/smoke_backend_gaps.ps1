@@ -3,7 +3,7 @@
 # Test data uses DRAFT programmes only and is archived/deleted in finally.
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot '..'))
-$base = 'http://127.0.0.1:8003/api/v1'
+$base = 'http://127.0.0.1:8004/api/v1'
 
 Write-Host '[1/5] Migration and service status' -ForegroundColor Cyan
 $revision = (docker compose exec -T api python -m alembic current | Out-String)
@@ -21,7 +21,7 @@ if ($health.status -ne 'ready' -or $health.schema -ne 'catalogue-v2') {
 Write-Host 'PASS: all three services running, catalogue-v2 ready, Alembic at head.' -ForegroundColor Green
 
 Write-Host '[2/5] Swagger API contracts' -ForegroundColor Cyan
-$api = Invoke-RestMethod -Method Get -Uri 'http://127.0.0.1:8003/openapi.json'
+$api = Invoke-RestMethod -Method Get -Uri 'http://127.0.0.1:8004/openapi.json'
 $paths = @($api.paths.PSObject.Properties.Name)
 foreach ($path in @(
   '/api/v1/candidates/register',

@@ -17,7 +17,7 @@ def main():
         conn.execute(text("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM sc_retention"))
         conn.execute(
             text(
-                "GRANT SELECT, DELETE ON visitor_sessions, staff_sessions, candidate_sessions, candidate_email_tokens, rate_limit_buckets TO sc_retention"
+                "GRANT SELECT, DELETE ON visitor_sessions, staff_sessions, candidate_sessions, candidate_email_tokens, rate_limit_buckets, agent_actions TO sc_retention"
             )
         )
     print("PASS: runtime and retention table privileges granted; migrations restricted.")

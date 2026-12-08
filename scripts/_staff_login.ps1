@@ -1,6 +1,6 @@
 # Dot-source this from other scripts to get a test-only bearer header.
 function Get-SmartCampusStaffHeaders {
-    param([string] $BaseUrl = 'http://127.0.0.1:8003/api/v1')
+    param([string] $BaseUrl = 'http://127.0.0.1:8004/api/v1')
     $email = (Read-Host 'Platform admin email').Trim()
     $secret = Read-Host 'Platform admin password' -AsSecureString
     $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)

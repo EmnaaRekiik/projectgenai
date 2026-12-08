@@ -4,10 +4,11 @@ Run on a schedule via the Docker 'retention' service, or manually:
     docker compose exec -T api python -m app.db.purge_expired
 """
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import delete
 
+from app.agent.models import AgentAction
 from app.db.session import get_session_factory
 from app.models.candidate import CandidateEmailToken, CandidateSession
 from app.models.rate_limit import RateLimitBucket
@@ -18,6 +19,11 @@ from app.models.visitor import VisitorSession
 def purge_all_expired() -> dict[str, int]:
     now = datetime.now(timezone.utc)
     with get_session_factory()() as db, db.begin():
+        db.execute(
+            delete(AgentAction).where(
+                AgentAction.status != "EXECUTED", AgentAction.expires_at <= now - timedelta(days=7)
+            )
+        )
         expired_visitors = (
             db.execute(delete(VisitorSession).where(VisitorSession.expires_at <= now)).rowcount or 0
         )

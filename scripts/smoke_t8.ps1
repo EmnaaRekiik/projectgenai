@@ -4,7 +4,7 @@
 # (an archived programme exposes nothing). Needs a platform administrator login.
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot '..'))
-$base = 'http://127.0.0.1:8003/api/v1'
+$base = 'http://127.0.0.1:8004/api/v1'
 . (Join-Path $PSScriptRoot '_staff_login.ps1')
 $headers = Get-SmartCampusStaffHeaders -BaseUrl $base
 $json = 'application/json'

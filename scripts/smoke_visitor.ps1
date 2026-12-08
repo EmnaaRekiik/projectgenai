@@ -1,7 +1,7 @@
 # Execute against the running *actual* Docker/PostgreSQL API.
 # Never output bearer token or store it in command-line arguments.
 $ErrorActionPreference = 'Stop'
-$base = 'http://127.0.0.1:8003/api/v1/visitor/sessions'
+$base = 'http://127.0.0.1:8004/api/v1/visitor/sessions'
 Write-Host 'Checking SA-25 and SA-26 on PostgreSQL...' -ForegroundColor Cyan
 
 $first = Invoke-RestMethod -Method Post -Uri $base

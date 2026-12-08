@@ -13,3 +13,6 @@ tests
 private_backups
 *.dump
 evaluation/results
+
+**/node_modules
+smartcampus-frontend

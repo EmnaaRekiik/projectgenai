@@ -1,7 +1,7 @@
 # Live PostgreSQL smoke: verifies staff bearer auth and revocation without creating extra accounts.
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot '..'))
-$base = 'http://127.0.0.1:8003/api/v1'
+$base = 'http://127.0.0.1:8004/api/v1'
 . (Join-Path $PSScriptRoot '_staff_login.ps1')
 $h = Get-SmartCampusStaffHeaders -BaseUrl $base
 $me = Invoke-RestMethod -Method Get -Uri "$base/auth/me" -Headers $h

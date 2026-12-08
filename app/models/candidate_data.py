@@ -55,6 +55,12 @@ class AcademicProfile(Base):
     candidate_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("candidate_users.id", ondelete="CASCADE"), nullable=False
     )
+    diploma: Mapped[str | None] = mapped_column(String(120))
+    education_level: Mapped[str | None] = mapped_column(String(120))
+    field_of_study: Mapped[str | None] = mapped_column(String(120))
+    preferred_institution: Mapped[str | None] = mapped_column(String(3))
+    target_level: Mapped[str | None] = mapped_column(String(15))
+    budget_tnd: Mapped[int | None] = mapped_column(Integer)
     bac_series: Mapped[str | None] = mapped_column(String(60))
     bac_year: Mapped[int | None] = mapped_column(Integer)
     average_grade: Mapped[float | None] = mapped_column(Numeric(5, 2))  # Tunisian scale, 0-20

@@ -1,4 +1,4 @@
-name: smartcampus-s1-disposable-tests
+name: smartcampus-agentic-tests
 services:
   db:
     image: postgres:16-alpine

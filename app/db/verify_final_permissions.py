@@ -46,9 +46,7 @@ def main():
         assert not conn.scalar(
             text("SELECT has_schema_privilege('sc_retention','public','CREATE')")
         )
-        assert (
-            conn.scalar(text("SELECT version_num FROM alembic_version")) == "0012_s1_stabilization"
-        )
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0013_agent_member3"
     print("PASS: restricted API role, cleanup grants, migration head.")
 
 

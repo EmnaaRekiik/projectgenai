@@ -2,7 +2,7 @@
 # Verifies two real inference calls and durable multi-turn memory in PostgreSQL.
 # Secrets and candidate text are not printed to the terminal.
 $ErrorActionPreference = 'Stop'
-$base = 'http://127.0.0.1:8003/api/v1/visitor/sessions'
+$base = 'http://127.0.0.1:8004/api/v1/visitor/sessions'
 Write-Host 'Checking SA-36/SA-37 with a real configured model...' -ForegroundColor Cyan
 
 $session = Invoke-RestMethod -Method Post -Uri $base

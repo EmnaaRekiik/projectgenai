@@ -25,3 +25,7 @@ evaluation/results/
 
 private_backups/
 *.dump
+
+node_modules/
+dist/
+.vite/

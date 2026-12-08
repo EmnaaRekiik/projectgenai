@@ -405,7 +405,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="SA-32 SmartCampus AI real-chat evaluation")
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_RESULTS_DIR)
-    parser.add_argument("--base-url", default="http://127.0.0.1:8003/api/v1")
+    parser.add_argument("--base-url", default="http://127.0.0.1:8004/api/v1")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--validate", action="store_true", help="Validate dataset without LLM calls")
     group.add_argument(

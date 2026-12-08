@@ -27,7 +27,7 @@ def ready(db: Session = Depends(get_db)) -> dict[str, str]:
                 raise RuntimeError(f"Missing columns in {table.name}")
         if db.get_bind().dialect.name == "postgresql":
             heads = set(db.execute(text("SELECT version_num FROM alembic_version")).scalars())
-            if heads != {"0012_s1_stabilization"}:
+            if heads != {"0013_agent_member3"}:
                 raise RuntimeError("Unexpected migration head")
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Database or schema not ready") from exc
