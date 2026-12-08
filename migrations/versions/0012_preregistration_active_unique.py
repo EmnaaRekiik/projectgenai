@@ -1,11 +1,8 @@
-"""Enforce one active preregistration per candidate and programme.
+"""Preserve the preregistration uniqueness index established in migration 0009.
 
 Revision ID: 0012_prereg_active_unique
 Revises: 0011_payment_terms_validity
 """
-
-import sqlalchemy as sa
-from alembic import op
 
 revision = "0012_prereg_active_unique"
 down_revision = "0011_payment_terms_validity"
@@ -14,15 +11,11 @@ depends_on = None
 
 
 def upgrade():
-    op.create_index(
-        "uq_prereg_active_candidate_program",
-        "preregistrations",
-        ["candidate_id", "program_id"],
-        unique=True,
-        postgresql_where=sa.text("status NOT IN ('REJECTED','CANCELLED')"),
-        sqlite_where=sa.text("status NOT IN ('REJECTED','CANCELLED')"),
-    )
+    # Migration 0009 already creates this index; keep this revision as a no-op
+    # rather than attempting to create the same PostgreSQL relation twice.
+    pass
 
 
 def downgrade():
-    op.drop_index("uq_prereg_active_candidate_program", table_name="preregistrations")
+    # The index belongs to migration 0009 and must remain until that revision is downgraded.
+    pass
