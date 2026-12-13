@@ -1,0 +1,30 @@
+{"id":"Q01","lang":"fr","q":"Combien d'années dure le cycle ingénieur ?","expect":["trois ans"]}
+{"id":"Q02","lang":"fr","q":"Quelles sont les spécialités proposées en deuxième année ?","expect":["génie logiciel et réseaux"]}
+{"id":"Q03","lang":"fr","q":"Y a-t-il un stage obligatoire ?","expect":["stage de fin d'études de six mois"]}
+{"id":"Q04","lang":"fr","q":"Quel est le montant des frais de scolarité ?","expect":["9 000 dinars"]}
+{"id":"Q05","lang":"fr","q":"Comment payer les frais en plusieurs fois ?","expect":["deux tranches"]}
+{"id":"Q06","lang":"fr","q":"Les frais de dossier sont-ils remboursés ?","expect":["150 DT"]}
+{"id":"Q07","lang":"fr","q":"Existe-t-il une réduction pour les frères et sœurs ?","expect":["deuxième enfant"]}
+{"id":"Q08","lang":"fr","q":"Quelles pièces faut-il pour candidater ?","expect":["lettre de motivation"]}
+{"id":"Q09","lang":"fr","q":"Quand peut-on déposer sa candidature ?","expect":["30 juin"]}
+{"id":"Q10","lang":"fr","q":"Comment se passe l'entretien d'admission ?","expect":["entretien oral devant le jury"]}
+{"id":"Q11","lang":"fr","q":"Y a-t-il une résidence universitaire ?","expect":["120 places"]}
+{"id":"Q12","lang":"fr","q":"Quels sont les horaires de la bibliothèque ?","expect":["8 h à 18 h"]}
+{"id":"Q13","lang":"fr","q":"Combien coûte un repas au restaurant universitaire ?","expect":["1 DT 500"]}
+{"id":"Q14","lang":"fr","q":"Que faut-il fournir pour une demande d'équivalence ?","expect":["descriptif de contenu"]}
+{"id":"Q15","lang":"ar","q":"كم سنة تدوم الدراسة في سلك المهندسين؟","expect":["trois ans"]}
+{"id":"Q16","lang":"ar","q":"كم هي المصاريف الدراسية السنوية؟","expect":["9 000 dinars"]}
+{"id":"Q17","lang":"ar","q":"ما هي الوثائق المطلوبة لملف الترشح؟","expect":["lettre de motivation"]}
+{"id":"Q18","lang":"derja","q":"قداش تدوم القراية في المدرسة؟","expect":["trois ans"]}
+{"id":"Q19","lang":"derja","q":"قداش الفلوس اللي لازم نخلصهم في العام؟","expect":["9 000 dinars"]}
+{"id":"Q20","lang":"derja","q":"فما دار طالب في الكلية؟","expect":["120 places"]}
+{"id":"Q21","lang":"derja","q":"وقتاش نجم نبعث الملف متاعي؟","expect":["30 juin"]}
+{"id":"Q22","lang":"arabizi","q":"9adeh el frais mta3 el 9raya fil 3am?","expect":["9 000 dinars"]}
+{"id":"Q23","lang":"arabizi","q":"chnowa el wra9 li lazem nhottou fil dossier?","expect":["lettre de motivation"]}
+{"id":"Q24","lang":"arabizi","q":"wa9tech el bibliotheque tekhdem?","expect":["8 h à 18 h"]}
+{"id":"N01","lang":"fr","q":"Quelle est la capitale du Japon ?","expect":null}
+{"id":"N02","lang":"fr","q":"Proposez-vous un cycle de médecine ?","expect":null}
+{"id":"N03","lang":"fr","q":"Quel est le prix du parking sur le campus ?","expect":null}
+{"id":"N04","lang":"fr","q":"Quel est le salaire moyen d'un ingénieur diplômé ?","expect":null}
+{"id":"N05","lang":"derja","q":"شنوة الماتش متاع البارح؟","expect":null}
+{"id":"N06","lang":"arabizi","q":"fama bourse d'excellence fil madrasa?","expect":null}

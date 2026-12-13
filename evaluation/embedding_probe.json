@@ -1,0 +1,28 @@
+{
+  "passages": [
+    {"id": "P1", "text": "Le cycle ingénieur dure trois ans après deux années de classes préparatoires intégrées ou un diplôme équivalent."},
+    {"id": "P2", "text": "Les frais de scolarité annuels sont payables en dinars tunisiens (DT), en deux tranches : à l'inscription et au début du second semestre."},
+    {"id": "P3", "text": "L'admission se fait sur dossier, puis un entretien oral avec le jury d'admission. Les résultats sont publiés par e-mail."},
+    {"id": "P4", "text": "Les candidats titulaires d'un bac peuvent s'inscrire en cycle préparatoire intégré, sous réserve de places disponibles."},
+    {"id": "P5", "text": "Pour demander une équivalence, le candidat dépose ses relevés de notes et le descriptif de chaque matière."},
+    {"id": "P6", "text": "Le campus propose un hébergement universitaire limité ; les demandes se font auprès du service de la vie étudiante."},
+    {"id": "P7", "text": "شروط القبول: شهادة الباكالوريا مع ملف ترشح ثم مقابلة شفوية أمام لجنة القبول."},
+    {"id": "P8", "text": "مدة الدراسة في سلك المهندسين ثلاث سنوات، وتُدفع المصاريف الدراسية بالدينار التونسي على قسطين."}
+  ],
+  "queries": [
+    {"lang": "fr", "text": "Combien d'années dure le cycle ingénieur ?", "expected": "P1"},
+    {"lang": "fr", "text": "Quels sont les frais de scolarité et comment les payer ?", "expected": "P2"},
+    {"lang": "fr", "text": "Comment se passe l'admission ?", "expected": "P3"},
+    {"lang": "fr", "text": "J'ai mon bac, puis-je m'inscrire ?", "expected": "P4"},
+    {"lang": "fr", "text": "Je viens d'une autre école, comment faire valider mes matières ?", "expected": "P5"},
+    {"lang": "fr", "text": "Y a-t-il un foyer pour les étudiants ?", "expected": "P6"},
+    {"lang": "ar", "text": "ما هي شروط القبول في المدرسة؟", "expected": "P7"},
+    {"lang": "ar", "text": "كم سنة تدوم الدراسة وكم المصاريف؟", "expected": "P8"},
+    {"lang": "derja", "text": "شنوة لازم باش نقبل في المدرسة؟", "expected": "P7"},
+    {"lang": "derja", "text": "قداش تدوم القراية و قداش الفلوس؟", "expected": "P8"},
+    {"lang": "derja", "text": "عندي باك، نجم نسجل؟", "expected": "P4"},
+    {"lang": "arabizi", "text": "chnowa lazem bech na9bel fil madrasa?", "expected": "P3"},
+    {"lang": "arabizi", "text": "9adeh el frais mta3 el 9raya?", "expected": "P2"},
+    {"lang": "arabizi", "text": "3andi bac, nnajem nesjel?", "expected": "P4"}
+  ]
+}
