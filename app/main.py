@@ -9,6 +9,7 @@ from app.api.routers import (
     health,
     institutions,
     programs,
+    rag,
     staff,
     visitors,
 )
@@ -32,6 +33,7 @@ def create_app() -> FastAPI:
     app.include_router(programs.admin_router, prefix="/api/v1")
     app.include_router(visitors.router, prefix="/api/v1")
     app.include_router(chat.router, prefix="/api/v1")
+    app.include_router(rag.router, prefix="/api/v1")
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(staff.router, prefix="/api/v1")
     app.include_router(catalogue_details.public, prefix="/api/v1")

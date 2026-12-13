@@ -22,3 +22,6 @@ evaluation/results/
 
 evaluation/models.json
 evaluation/results/
+
+backup_*.sql
+backup_*.dump

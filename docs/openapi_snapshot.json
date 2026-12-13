@@ -291,6 +291,90 @@
         "title": "AdmissionPatch",
         "type": "object"
       },
+      "AskRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "institution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution Id"
+          },
+          "program_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Id"
+          },
+          "question": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AskRequest",
+        "type": "object"
+      },
+      "AskResponse": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "grounded": {
+            "description": "False when no reliable passage was found; sources is then empty",
+            "title": "Grounded",
+            "type": "boolean"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "truncated_history": {
+            "default": false,
+            "title": "Truncated History",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "grounded",
+          "model",
+          "sources"
+        ],
+        "title": "AskResponse",
+        "type": "object"
+      },
       "CandidateLogin": {
         "additionalProperties": false,
         "properties": {
@@ -1433,6 +1517,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,3}|(?=[\\d.]{1,6}0*$)\\d{0,3}\\.\\d{0,2}0*$)",
                 "type": "string"
               },
               {
@@ -1565,6 +1650,7 @@
           "first_payment_percent": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1718,6 +1804,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,3}|(?=[\\d.]{1,6}0*$)\\d{0,3}\\.\\d{0,2}0*$)",
                 "type": "string"
               },
               {
@@ -2143,6 +2230,76 @@
         "title": "PublicationStatus",
         "type": "string"
       },
+      "SourceOut": {
+        "properties": {
+          "cited": {
+            "description": "True when the answer text points to this passage with [n]",
+            "title": "Cited",
+            "type": "boolean"
+          },
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "index": {
+            "description": "Number used as [n] in the answer text",
+            "title": "Index",
+            "type": "integer"
+          },
+          "page_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Number"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "section_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Title"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_number": {
+            "title": "Version Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "document_id",
+          "title",
+          "version_number",
+          "page_number",
+          "section_title",
+          "excerpt",
+          "score",
+          "cited"
+        ],
+        "title": "SourceOut",
+        "type": "object"
+      },
       "SpecializationCreate": {
         "additionalProperties": false,
         "properties": {
@@ -2567,6 +2724,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               }
             ],
@@ -2667,6 +2825,7 @@
             "type": "string"
           },
           "amount": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Amount",
             "type": "string"
           },
@@ -2796,6 +2955,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               },
               {
@@ -6325,6 +6485,79 @@
         "summary": "Read your session metadata",
         "tags": [
           "Sessions visiteurs et mémoire"
+        ]
+      }
+    },
+    "/api/v1/visitor/sessions/{session_id}/ask": {
+      "post": {
+        "operationId": "ask_api_v1_visitor_sessions__session_id__ask_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing visitor token"
+          },
+          "404": {
+            "description": "Incorrect visitor token / unknown session"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "Embedding or language model unavailable"
+          },
+          "503": {
+            "description": "Model or embedding service not configured"
+          },
+          "504": {
+            "description": "Language model timed out"
+          }
+        },
+        "security": [
+          {
+            "VisitorSessionToken": []
+          }
+        ],
+        "summary": "Answer from published documents, with the passages used as references",
+        "tags": [
+          "Réponses sourcées (RAG)"
         ]
       }
     },

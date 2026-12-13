@@ -1,0 +1,15 @@
+{"id": "H01", "lang": "derja", "q": "نجم نقسّط المبلغ على دفعتين؟", "expect": ["deux tranches"], "origin": "holdout"}
+{"id": "H02", "lang": "derja", "q": "شنية التخصصات اللي نجم نختارها في الثانية؟", "expect": ["génie logiciel et réseaux"], "origin": "holdout"}
+{"id": "H03", "lang": "derja", "q": "فما تخفيض كان عندي خوي يقرا في نفس المعهد؟", "expect": ["deuxième enfant"], "origin": "holdout"}
+{"id": "H04", "lang": "derja", "q": "كان نتأخر في الدفع شنوة يصير؟", "expect": ["services en ligne"], "origin": "holdout"}
+{"id": "H05", "lang": "derja", "q": "الدروس بالفرنسية ولا بالانقليزية؟", "expect": ["dispensés en français"], "origin": "holdout"}
+{"id": "H06", "lang": "derja", "q": "شكون يقرر إذا نتقبل ولا لا؟", "expect": ["jury d'admission"], "origin": "holdout"}
+{"id": "H07", "lang": "derja", "q": "فما نوادي في الكلية؟", "expect": ["robotique"], "origin": "holdout"}
+{"id": "H08", "lang": "derja", "q": "الكلية عندها فرع في صفاقس؟", "expect": null, "origin": "holdout"}
+{"id": "H09", "lang": "arabizi", "q": "kam modet el formation fil ecole?", "expect": ["trois ans"], "origin": "holdout"}
+{"id": "H10", "lang": "arabizi", "q": "famma stage fi awel sana?", "expect": ["quatre semaines"], "origin": "holdout"}
+{"id": "H11", "lang": "arabizi", "q": "famma remboursement lel dossier ken ma 9balouch?", "expect": ["ne sont pas remboursables"], "origin": "holdout"}
+{"id": "H12", "lang": "arabizi", "q": "nataej el concours kifech tjini?", "expect": ["e-mail"], "origin": "holdout"}
+{"id": "H13", "lang": "arabizi", "q": "el cantine ma7loula yawm essabt?", "expect": ["du lundi au vendredi"], "origin": "holdout"}
+{"id": "H14", "lang": "arabizi", "q": "kifech na3mel club jdid?", "expect": ["accord du service de la vie étudiante"], "origin": "holdout"}
+{"id": "H15", "lang": "arabizi", "q": "el dortoir fih wifi?", "expect": null, "origin": "holdout"}
