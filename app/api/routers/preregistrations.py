@@ -61,19 +61,33 @@ def _commit_or_conflict(db: Session, message: str) -> None:
         raise HTTPException(status_code=409, detail=message) from exc
 
 
+def create_preregistration_row(
+    db: Session, candidate_id: uuid.UUID, program_id: uuid.UUID
+) -> Preregistration:
+    """Shared transaction-owned creation: caller commits or rolls back."""
+    _published_program(db, program_id)
+    row = Preregistration(candidate_id=candidate_id, program_id=program_id, status="DRAFT")
+    db.add(row)
+    return row
+
+
+def mark_submitted(db: Session, preregistration: Preregistration, now: datetime) -> None:
+    if preregistration.status != "DRAFT":
+        raise HTTPException(status_code=409, detail="Only draft preregistrations can be submitted")
+    _published_program(db, preregistration.program_id)
+    preregistration.status = "SUBMITTED"
+    preregistration.consent_given_at = now
+    preregistration.submitted_at = now
+    preregistration.updated_at = now
+
+
 @router.post("", response_model=PreregistrationOut, status_code=status.HTTP_201_CREATED)
 def create_preregistration(
     payload: PreregistrationCreate,
     identity: CandidateIdentity = Depends(require_candidate),
     db: Session = Depends(get_db),
 ) -> Preregistration:
-    _published_program(db, payload.program_id)
-    preregistration = Preregistration(
-        candidate_id=identity.user.id,
-        program_id=payload.program_id,
-        status="DRAFT",
-    )
-    db.add(preregistration)
+    preregistration = create_preregistration_row(db, identity.user.id, payload.program_id)
     _commit_or_conflict(db, "An active preregistration already exists for this programme")
     db.refresh(preregistration)
     return preregistration
@@ -133,14 +147,7 @@ def submit_preregistration(
     preregistration = _owned_preregistration(
         db, identity.user.id, preregistration_id, for_update=True
     )
-    if preregistration.status != "DRAFT":
-        raise HTTPException(status_code=409, detail="Only draft preregistrations can be submitted")
-    _published_program(db, preregistration.program_id)
-    now = datetime.now(timezone.utc)
-    preregistration.status = "SUBMITTED"
-    preregistration.consent_given_at = now
-    preregistration.submitted_at = now
-    preregistration.updated_at = now
+    mark_submitted(db, preregistration, datetime.now(timezone.utc))
     _commit_or_conflict(db, "An active preregistration already exists for this programme")
     db.refresh(preregistration)
     return preregistration

@@ -288,6 +288,7 @@ def test_progressive_orientation(client, headers, institution, planner):
 
 
 def test_business_unavailable_and_confirmed_adapter(client, headers, institution, planner):
+    app.dependency_overrides[get_business_service] = BusinessService
     p = publish(client, headers, institution)
     path, h = candidate(client)
     plan = turn(

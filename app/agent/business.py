@@ -28,4 +28,6 @@ class BusinessService:
 
 
 def get_business_service():
-    return BusinessService()
+    from app.agent.business_integrated import IntegratedBusinessService
+
+    return IntegratedBusinessService()

@@ -188,17 +188,15 @@ def list_candidate_appointments(
     )
 
 
-@candidate.post("/appointments", response_model=AppointmentOut, status_code=201)
-def book_slot(
-    payload: AppointmentBookingCreate,
-    identity: CandidateIdentity = Depends(require_candidate),
-    db: Session = Depends(get_db),
+def book_slot_row(
+    db: Session, candidate_id: uuid.UUID, payload: AppointmentBookingCreate
 ) -> Appointment:
+    """Shared booking logic; caller owns commit and conflict handling."""
     if payload.preregistration_id is not None:
         preregistration = db.get(Preregistration, payload.preregistration_id)
         if (
             preregistration is None
-            or preregistration.candidate_id != identity.user.id
+            or preregistration.candidate_id != candidate_id
             or preregistration.status not in {"SUBMITTED", "COMPLETE", "VALIDATED"}
         ):
             raise HTTPException(status_code=404, detail="Eligible preregistration not found")
@@ -229,14 +227,13 @@ def book_slot(
         .execution_options(synchronize_session=False)
     )
     if claimed.rowcount != 1:
-        db.rollback()
         raise HTTPException(status_code=409, detail="Appointment slot is no longer available")
     slot.status = "BOOKED"
     slot.updated_at = now
 
     appointment = Appointment(
         slot_id=slot.id,
-        candidate_id=identity.user.id,
+        candidate_id=candidate_id,
         preregistration_id=preregistration.id if preregistration else None,
         manager_id=slot.manager_id,
         starts_at=slot.starts_at,
@@ -245,7 +242,17 @@ def book_slot(
         location_or_link=slot.location_or_link,
     )
     db.add(appointment)
+    return appointment
+
+
+@candidate.post("/appointments", response_model=AppointmentOut, status_code=201)
+def book_slot(
+    payload: AppointmentBookingCreate,
+    identity: CandidateIdentity = Depends(require_candidate),
+    db: Session = Depends(get_db),
+) -> Appointment:
     try:
+        appointment = book_slot_row(db, identity.user.id, payload)
         db.commit()
     except IntegrityError as exc:
         db.rollback()
