@@ -6,7 +6,7 @@ import react from "@vitejs/plugin-react";
 // front et API ont la même origine -> aucune erreur CORS.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const target = env.VITE_DEV_API_TARGET || "http://127.0.0.1:8001";
+  const target = env.VITE_DEV_API_TARGET || "http://127.0.0.1:8004";
   return {
     plugins: [react()],
     server: {
