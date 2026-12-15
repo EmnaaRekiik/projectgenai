@@ -39,7 +39,8 @@ class Preregistration(Base):
     __table_args__ = (
         CheckConstraint(_in("status", PREREGISTRATION_STATUSES), name="ck_prereg_status"),
         CheckConstraint(
-            "status = 'DRAFT' OR consent_given_at IS NOT NULL", name="ck_prereg_consent_required"
+            "status IN ('DRAFT','CANCELLED') OR consent_given_at IS NOT NULL",
+            name="ck_prereg_consent_required",
         ),
         Index("ix_prereg_candidate", "candidate_id"),
         Index("ix_prereg_program_status", "program_id", "status"),
@@ -113,6 +114,13 @@ class Appointment(Base):
         CheckConstraint("ends_at > starts_at", name="ck_appointment_time_order"),
         Index("ix_appointment_candidate", "candidate_id"),
         Index("ix_appointment_manager_start", "manager_id", "starts_at"),
+        Index(
+            "uq_appointment_active_slot",
+            "slot_id",
+            unique=True,
+            postgresql_where=text("slot_id IS NOT NULL AND status != 'CANCELLED'"),
+            sqlite_where=text("slot_id IS NOT NULL AND status != 'CANCELLED'"),
+        ),
     )
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     candidate_id: Mapped[uuid.UUID] = mapped_column(
@@ -123,6 +131,9 @@ class Appointment(Base):
     )
     manager_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("staff_users.id", ondelete="SET NULL")
+    )
+    slot_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("appointment_slots.id", ondelete="RESTRICT")
     )
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

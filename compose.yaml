@@ -1,4 +1,4 @@
-name: smartcampus-agentic-local
+name: smartcampus-sprint2-rag-check
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -66,6 +66,16 @@ services:
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-240}
       LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-256}
       LLM_CONTEXT_MESSAGES: ${LLM_CONTEXT_MESSAGES:-12}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-http://host.docker.internal:11434}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+      EMBEDDING_TIMEOUT_SECONDS: ${EMBEDDING_TIMEOUT_SECONDS:-60}
+      RAG_MAX_PASSAGES: ${RAG_MAX_PASSAGES:-3}
+      RAG_MIN_SCORE: ${RAG_MIN_SCORE:-0.30}
+      RAG_REWRITE_ARABIZI: ${RAG_REWRITE_ARABIZI:-true}
+      CANDIDATE_DOCUMENTS_DIR: /var/lib/smartcampus/candidate-documents
+      CANDIDATE_DOCUMENT_MAX_BYTES: ${CANDIDATE_DOCUMENT_MAX_BYTES:-10485760}
+    volumes:
+      - candidate_documents:/var/lib/smartcampus/candidate-documents
     ports: ["127.0.0.1:8004:8000"]
     depends_on:
       migrate:
@@ -93,3 +103,4 @@ services:
         condition: service_healthy
 volumes:
   postgres_data:
+  candidate_documents:

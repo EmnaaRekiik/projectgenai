@@ -23,6 +23,7 @@ from app.models import (
     AgentAction,
     AgentToolConfig,
     Appointment,
+    AppointmentSlot,
     CandidateConversation,
     CandidateEmailToken,
     CandidateMessage,
@@ -32,9 +33,14 @@ from app.models import (
     Document,
     DocumentChunk,
     DocumentVersion,
+    EquivalenceComparisonReport,
+    EquivalenceDocument,
     EquivalenceRequest,
+    EquivalenceSubject,
     IngestionJob,
     Institution,
+    InterviewAnswer,
+    InterviewQuestion,
     InterviewResult,
     Preregistration,
     Program,
@@ -89,7 +95,10 @@ def test_engine():
             "preregistrations",
             "equivalence_requests",
             "appointments",
+            "appointment_slots",
             "interview_results",
+            "interview_questions",
+            "interview_answers",
             "academic_profiles",
             "candidate_conversations",
             "candidate_messages",
@@ -97,9 +106,12 @@ def test_engine():
             "document_versions",
             "document_chunks",
             "ingestion_jobs",
+            "equivalence_documents",
+            "equivalence_subjects",
+            "equivalence_comparison_reports",
         ):
             assert inspector.has_table(name), (
-                f"Apply Alembic 0005-0011 before testing: missing {name}"
+                f"Apply Alembic migrations through 0016 before testing: missing {name}"
             )
     else:
         engine = create_engine(
@@ -123,14 +135,20 @@ def client(test_engine):
         conn.execute(delete(AgentAction))
         conn.execute(delete(AgentToolConfig))
         conn.execute(delete(IngestionJob))
+        conn.execute(delete(EquivalenceComparisonReport))
+        conn.execute(delete(EquivalenceSubject))
+        conn.execute(delete(EquivalenceDocument))
         conn.execute(delete(DocumentChunk))
         conn.execute(delete(DocumentVersion))
         conn.execute(delete(Document))
         conn.execute(delete(CandidateMessage))
         conn.execute(delete(CandidateConversation))
         conn.execute(delete(AcademicProfile))
+        conn.execute(delete(InterviewAnswer))
         conn.execute(delete(InterviewResult))
+        conn.execute(delete(InterviewQuestion))
         conn.execute(delete(Appointment))
+        conn.execute(delete(AppointmentSlot))
         conn.execute(delete(EquivalenceRequest))
         conn.execute(delete(Preregistration))
         conn.execute(delete(CandidateEmailToken))

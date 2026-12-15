@@ -1,4 +1,5 @@
 """Validated PostgreSQL runtime configuration; no SQLite fallback."""
+
 from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlparse
@@ -43,13 +44,15 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = Field(default=500, ge=64, le=1500)
     llm_context_messages: int = Field(default=12, ge=1, le=30)
     llm_max_response_chars: int = Field(default=8000, ge=500, le=16000)
-    # RAG (Sprint 2). Embeddings are served by Ollama; when unset the URL is derived from LLM_BASE_URL.
+
     embedding_base_url: str | None = None
     embedding_model: str = "bge-m3"
     embedding_timeout_seconds: int = Field(default=60, ge=5, le=300)
     rag_max_passages: int = Field(default=3, ge=1, le=10)
     rag_min_score: float = Field(default=0.30, ge=0.0, le=1.0)
-    rag_rewrite_arabizi: bool = True  # one extra model call: French translation of arabizi questions, for search only
+    rag_rewrite_arabizi: bool = True
+    candidate_documents_dir: str = "var/candidate-documents"
+    candidate_document_max_bytes: int = Field(default=10_485_760, ge=1024, le=26_214_400)
 
     @field_validator("database_url")
     @classmethod
@@ -85,7 +88,11 @@ class Settings(BaseSettings):
         if parsed.scheme not in ("http", "https") or not parsed.netloc:
             raise ValueError("LLM_BASE_URL must be an HTTP(S) URL")
         if parsed.scheme == "http" and parsed.hostname not in {
-            "localhost", "127.0.0.1", "host.docker.internal", "ollama", "::1"
+            "localhost",
+            "127.0.0.1",
+            "host.docker.internal",
+            "ollama",
+            "::1",
         }:
             raise ValueError("Remote LLM endpoints must use HTTPS")
         return value.rstrip("/")
