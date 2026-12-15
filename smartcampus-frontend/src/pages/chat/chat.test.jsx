@@ -8,7 +8,7 @@ const NOW = "2026-12-01T10:00:00Z";
 const go = (path) => window.history.pushState({}, "", path);
 const sessionOut = (id = "s1") => ({ id, token: `tok-${id}`, created_at: NOW, expires_at: future(), last_activity_at: NOW });
 const msg = (id, sequence, role, content) => ({ id, sequence, role, content, created_at: NOW });
-const reply = (id, q, a, extra = {}) => ({
+const modelReply = (id, q, a, extra = {}) => ({
   session_id: id,
   user_message: msg(`u-${q}`, 1, "user", q),
   assistant_message: msg(`a-${q}`, 2, "assistant", a),
@@ -16,6 +16,10 @@ const reply = (id, q, a, extra = {}) => ({
   truncated_history: false,
   catalogue_sources: [],
   ...extra,
+});
+const agentReply = (id, q, a, extra = {}) => ({
+  reply: modelReply(id, q, a, extra), tool: "ask_official_documents", status: "answered",
+  data: {}, action: null, planner_fallback: false, demo: false,
 });
 const storeSession = (id = "s1") =>
   localStorage.setItem("smartcampus.visitor.session", JSON.stringify({ id, token: `tok-${id}`, expires_at: future() }));
@@ -40,9 +44,9 @@ describe("Chat : démarrage", () => {
   it("crée la session au premier message, la mémorise et envoie le jeton visiteur", async () => {
     const calls = mockApi({
       "POST /visitor/sessions": () => ({ status: 201, body: sessionOut() }),
-      "POST /visitor/sessions/s1/chat": () => ({
+      "POST /agent/visitor/s1/chat": () => ({
         status: 201,
-        body: reply("s1", "Bonjour", "Salut ! Quel est votre niveau ?", {
+        body: agentReply("s1", "Bonjour", "Salut ! Quel est votre niveau ?", {
           catalogue_sources: [
             { title: "Licence Info", url: "https://iit.example/info" },
             { title: "Piège", url: "javascript:alert(1)" },
@@ -57,7 +61,7 @@ describe("Chat : démarrage", () => {
 
     expect(await screen.findByText("Salut ! Quel est votre niveau ?")).toBeTruthy();
     expect(screen.getByText("Bonjour")).toBeTruthy();
-    const chatCall = calls.find((c) => c.key === "POST /visitor/sessions/s1/chat");
+    const chatCall = calls.find((c) => c.key === "POST /agent/visitor/s1/chat");
     expect(chatCall.headers["X-Visitor-Token"]).toBe("tok-s1");
     expect(chatCall.body).toEqual({ content: "Bonjour" });
     expect(JSON.parse(localStorage.getItem("smartcampus.visitor.session")).id).toBe("s1");
@@ -70,7 +74,7 @@ describe("Chat : démarrage", () => {
   it("Maj+Entrée ajoute une ligne sans envoyer ; les réponses arabes utilisent dir=auto", async () => {
     const calls = mockApi({
       "POST /visitor/sessions": () => ({ status: 201, body: sessionOut() }),
-      "POST /visitor/sessions/s1/chat": () => ({ status: 201, body: reply("s1", "a\nb", "مرحبا بك") }),
+      "POST /agent/visitor/s1/chat": () => ({ status: 201, body: agentReply("s1", "a\nb", "مرحبا بك") }),
     });
     go("/assistant");
     render(<App />);
@@ -86,7 +90,7 @@ describe("Chat : démarrage", () => {
   it("une suggestion envoie directement la question", async () => {
     const calls = mockApi({
       "POST /visitor/sessions": () => ({ status: 201, body: sessionOut() }),
-      "POST /visitor/sessions/s1/chat": ({ body }) => ({ status: 201, body: reply("s1", body.content, "Voici nos formations.") }),
+      "POST /agent/visitor/s1/chat": ({ body }) => ({ status: 201, body: agentReply("s1", body.content, "Voici nos formations.") }),
     });
     go("/assistant");
     render(<App />);
@@ -134,14 +138,14 @@ describe("Chat : erreurs du modèle", () => {
     storeSession();
     return mockApi({
       "GET /visitor/sessions/s1/messages": () => ({ body: { items: [msg("1", 1, "user", "Salut"), msg("2", 2, "assistant", "Bonjour !")], total: 2, limit: 100, offset: 0 } }),
-      "POST /visitor/sessions/s1/chat": chatHandler,
+      "POST /agent/visitor/s1/chat": chatHandler,
       ...extra,
     });
   }
 
   it("504 : garde le message, propose Réessayer, puis réussit sans doublon", async () => {
     let n = 0;
-    setup(() => (++n === 1 ? { status: 504, body: { detail: "Language model timed out" } } : { status: 201, body: reply("s1", "Question", "Réponse enfin") }));
+    setup(() => (++n === 1 ? { status: 504, body: { detail: "Language model timed out" } } : { status: 201, body: agentReply("s1", "Question", "Réponse enfin") }));
     go("/assistant");
     render(<App />);
     await screen.findByText("Bonjour !");
@@ -180,7 +184,7 @@ describe("Chat : erreurs du modèle", () => {
     const calls = setup(() => ({ status: 409, body: { detail: "Not enough space for a full chat turn" } }), {
       "DELETE /visitor/sessions/s1": () => ({ status: 204 }),
       "POST /visitor/sessions": () => ({ status: 201, body: sessionOut("s2") }),
-      "POST /visitor/sessions/s2/chat": () => ({ status: 201, body: reply("s2", "Hello", "Bienvenue dans la nouvelle conversation") }),
+      "POST /agent/visitor/s2/chat": () => ({ status: 201, body: agentReply("s2", "Hello", "Bienvenue dans la nouvelle conversation") }),
     });
     go("/assistant");
     render(<App />);
@@ -224,7 +228,7 @@ describe("Chat : erreurs du modèle", () => {
           ? { body: { items: [msg("1", 1, "user", "Salut"), msg("2", 2, "assistant", "Bonjour !")], total: 2, limit: 100, offset: 0 } }
           : { body: { items: [msg("1", 1, "user", "Salut"), msg("2", 2, "assistant", "Bonjour !"), msg("3", 3, "user", "Question"), msg("4", 4, "assistant", "Réponse récupérée")], total: 4, limit: 100, offset: 0 } };
       },
-      "POST /visitor/sessions/s1/chat": () => ({ networkError: true }),
+      "POST /agent/visitor/s1/chat": () => ({ networkError: true }),
     });
     go("/assistant");
     render(<App />);
@@ -240,7 +244,7 @@ describe("Chat : erreurs du modèle", () => {
     storeSession();
     mockApi({
       "GET /visitor/sessions/s1/messages": () => ({ body: { items: [msg("1", 1, "user", "Salut"), msg("2", 2, "assistant", "Bonjour !")], total: 2, limit: 100, offset: 0 } }),
-      "POST /visitor/sessions/s1/chat": () => ({ networkError: true }),
+      "POST /agent/visitor/s1/chat": () => ({ networkError: true }),
     });
     go("/assistant");
     render(<App />);
@@ -290,9 +294,9 @@ describe("Accueil -> assistant", () => {
   it("envoie une seule fois le message écrit sur l'accueil, en derja", async () => {
     const calls = mockApi({
       "POST /visitor/sessions": () => ({ status: 201, body: sessionOut() }),
-      "POST /visitor/sessions/s1/chat": () => ({
+      "POST /agent/visitor/s1/chat": () => ({
         status: 201,
-        body: reply("s1", "عندي باك علوم", "مرحبا ! شنوة تحب تقرا ؟"),
+        body: agentReply("s1", "عندي باك علوم", "مرحبا ! شنوة تحب تقرا ؟"),
       }),
     });
     go("/");
@@ -302,7 +306,7 @@ describe("Accueil -> assistant", () => {
     await user.click(screen.getByRole("button", { name: "Envoyer à l'assistant" }));
 
     expect(await screen.findByText("مرحبا ! شنوة تحب تقرا ؟")).toBeTruthy();
-    const chatCalls = calls.filter((c) => c.key === "POST /visitor/sessions/s1/chat");
+    const chatCalls = calls.filter((c) => c.key === "POST /agent/visitor/s1/chat");
     expect(chatCalls.length).toBe(1);
     expect(chatCalls[0].body).toEqual({ content: "عندي باك علوم" });
     expect(window.location.pathname).toBe("/assistant");

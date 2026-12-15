@@ -1,8 +1,10 @@
+# Sprint 1 stabilization — read docs/STABILIZATION.md first
+
 # SmartCampus AI — Backend v0.5.0 (backend backlog gap completion)
 
 This project is the FastAPI/PostgreSQL backend for the IIT/ISB SmartCampus AI orientation project. It preserves the existing working Qwen/Ollama conversation integration while adding the previously missing academic catalogue, candidate authentication and scheduled retention features.
 
-**This is not the complete agentic application.** Frontend, authoritative institutional content, RAG, speech, preinscription, QCM and appointments remain other phases. Candidate verification emails require separate working SMTP credentials.
+**This is not the complete agentic application.** Frontend, full RAG and speech remain other phases. The backend now includes candidate preregistration, equivalence intake and indicative comparison, staff-managed appointment slots, and a programme-specific interview/QCM workflow. Official equivalence and interview decisions remain human-owned. Candidate verification emails require separate working SMTP credentials.
 
 ## Delivered functionality
 
@@ -33,7 +35,7 @@ docker compose ps
 .\scripts\smoke_chat.ps1
 ```
 
-Expected migration: `0007_abuse_limits (head)`. Expected running services: `db`, `api` and `retention` (`api` and `db` healthy). The new smoke script prompts for the **existing** platform administrator email and password. **Do not bootstrap another administrator or rotate the existing key as part of this upgrade.**
+Expected migration: `0013_agent_member3 (head)`. Expected running services: `db`, `api` and `retention` (`api` and `db` healthy). The new smoke script prompts for the **existing** platform administrator email and password. **Do not bootstrap another administrator or rotate the existing key as part of this upgrade.**
 
 ```powershell
 docker compose logs --tail=50 retention
@@ -43,7 +45,7 @@ You should see a retention-job result. The service checks for expired data hourl
 
 ## Explore in Swagger
 
-Open **http://127.0.0.1:8001/docs**. Useful groups:
+Open **http://127.0.0.1:8004/docs**. Useful groups:
 
 - `POST /api/v1/candidates/register` and `POST /api/v1/candidates/login` — candidate self-service; candidate bearer is **not** staff bearer.
 - `/api/v1/admin/programs/{program_id}/specializations`, `/courses`, `/admission-rules`, `/tuition` — read, create, edit and remove details with authorized staff bearer.

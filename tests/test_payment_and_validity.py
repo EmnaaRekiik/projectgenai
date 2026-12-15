@@ -157,6 +157,12 @@ def test_validity_window_controls_public_visibility(client, headers, published, 
         },
     )
     assert r.status_code == 200, r.text
+    # Explicit reapproval after a substantive validity edit.
+    assert r.json()["verified_at"] is None
+    assert public(client, published, kind).json() == []
+    r = client.patch(f"{url}/{item_id}", headers=headers, json=source())
+    assert r.status_code == 200, r.text
+    assert r.json()["verified_at"] is not None
     assert public(client, published, kind).json() == []
     # not started yet
     r = client.patch(
@@ -169,12 +175,24 @@ def test_validity_window_controls_public_visibility(client, headers, published, 
         },
     )
     assert r.status_code == 200, r.text
+    # Explicit reapproval after a substantive validity edit.
+    assert r.json()["verified_at"] is None
+    assert public(client, published, kind).json() == []
+    r = client.patch(f"{url}/{item_id}", headers=headers, json=source())
+    assert r.status_code == 200, r.text
+    assert r.json()["verified_at"] is not None
     assert public(client, published, kind).json() == []
     # open-ended bounds mean unlimited
     r = client.patch(
         f"{url}/{item_id}", headers=headers, json={"valid_from": None, "valid_to": None, **source()}
     )
     assert r.status_code == 200, r.text
+    # Explicit reapproval after a substantive validity edit.
+    assert r.json()["verified_at"] is None
+    assert public(client, published, kind).json() == []
+    r = client.patch(f"{url}/{item_id}", headers=headers, json=source())
+    assert r.status_code == 200, r.text
+    assert r.json()["verified_at"] is not None
     assert len(public(client, published, kind).json()) == 1
     # admins always see everything, whatever the period
     assert len(client.get(url, headers=headers).json()) == 1

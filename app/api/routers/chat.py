@@ -7,15 +7,17 @@ locked during inference. Each successful turn commits user+assistant together.
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Security, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Security, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.routers.visitors import _owned_active_session, _utc, visitor_token_scheme
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import throttle_client
 from app.db.session import get_db
 from app.llm.context import compose_prompt, verified_programme_context
+from app.llm.limits import generate_bounded
 from app.llm.provider import (
     GeneratedReply,
     LLMUpstreamError,
@@ -64,11 +66,20 @@ def _release_lease(db: Session, session_id: uuid.UUID, lease_id: uuid.UUID) -> N
 def chat(
     session_id: uuid.UUID,
     payload: UserMessageCreate,
+    request: Request,
     token: str | None = Security(visitor_token_scheme),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
     provider: OpenAICompatibleClient = Depends(get_llm_client),
 ) -> ModelReply:
+    throttle_client(
+        db,
+        request,
+        settings,
+        action="visitor_chat",
+        limit=settings.chat_requests_per_hour,
+        period_seconds=3600,
+    )
     now = datetime.now(timezone.utc)
     record = _owned_active_session(session_id, db, token, for_update=True)
     if not settings.llm_base_url or not settings.llm_model:
@@ -94,13 +105,13 @@ def chat(
         )
         history = list(reversed(recent[: settings.llm_context_messages]))
         truncated = len(recent) > settings.llm_context_messages
-        catalogue, sources = verified_programme_context(db)
+        catalogue, sources = verified_programme_context(db, question=payload.content)
         messages, budget_truncated = compose_prompt(history, payload.content, catalogue)
         truncated = truncated or budget_truncated
         db.rollback()  # don't pin DB connection while calling the model
 
         try:
-            result: GeneratedReply = provider.generate(messages, settings)
+            result: GeneratedReply = generate_bounded(provider, messages, settings)
         except LLMUpstreamTimeout as exc:
             raise HTTPException(status_code=504, detail="Language model timed out") from exc
         except LLMUpstreamError as exc:

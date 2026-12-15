@@ -1,8 +1,11 @@
 """Ground model calls in verified, published catalogue entries only."""
 
-from sqlalchemy import select
+import re
+
+from sqlalchemy import case, select
 from sqlalchemy.orm import Session
 
+from app.core.catalogue_policy import public_program_conditions
 from app.llm.provider import ChatMessage
 from app.models.institution import Institution
 from app.models.program import Program
@@ -23,13 +26,27 @@ SYSTEM_INSTRUCTIONS = """Tu es l'assistant d'orientation SmartCampus AI pour l'I
 """
 
 
-def verified_programme_context(db: Session, limit: int = 8) -> tuple[str, list[dict[str, str]]]:
+def verified_programme_context(
+    db: Session, limit: int = 8, *, question: str = ""
+) -> tuple[str, list[dict[str, str]]]:
     """Only PUBLISHED rows (DB constraint requires a source URL and verified_at)."""
+    terms = list(dict.fromkeys(re.findall(r"[\w-]{3,}", question.casefold())))[:12]
+    rank = sum(
+        (
+            case((Program.title.icontains(t, autoescape=True), 3), else_=0)
+            + case((Program.code.icontains(t, autoescape=True), 2), else_=0)
+            + case((Institution.code.icontains(t, autoescape=True), 2), else_=0)
+            + case((Program.description.icontains(t, autoescape=True), 1), else_=0)
+            for t in terms
+        ),
+        0,
+    )
+    ordering = [rank.desc()] if terms else []
     rows = db.execute(
         select(Program, Institution)
         .join(Institution, Program.institution_id == Institution.id)
-        .where(Program.status == "PUBLISHED")
-        .order_by(Institution.code, Program.code)
+        .where(*public_program_conditions())
+        .order_by(*ordering, Institution.code, Program.code)
         .limit(limit)
     ).all()
     if not rows:
@@ -45,6 +62,79 @@ def verified_programme_context(db: Session, limit: int = 8) -> tuple[str, list[d
             f"Vérifié: {program.verified_at.date() if program.verified_at else 'non indiqué'}"
         )
         sources.append({"title": program.title, "url": program.official_source_url})
+    # Bounded structured detail context; no unverified, expired, or demo data.
+    from app.api.routers.catalogue_details import official_and_valid_now
+    from app.core.catalogue_policy import official_source_condition
+    from app.models.catalogue_detail import (
+        ProgramAdmissionRule,
+        ProgramCourse,
+        ProgramPaymentTerm,
+        ProgramSpecialization,
+        ProgramTuition,
+    )
+
+    ids = [program.id for program, _ in rows]
+    labels = {program.id: program.code for program, _ in rows}
+    total_chars = sum(len(line) for line in details)
+    for model in (
+        ProgramAdmissionRule,
+        ProgramTuition,
+        ProgramPaymentTerm,
+        ProgramSpecialization,
+        ProgramCourse,
+    ):
+        records = db.scalars(
+            select(model)
+            .where(
+                model.program_id.in_(ids),
+                *official_and_valid_now(model),
+                official_source_condition(model),
+            )
+            .order_by(model.program_id, model.id)
+            .limit(12)
+        ).all()
+        for record in records:
+            fields = []
+            for key in (
+                "title",
+                "label",
+                "kind",
+                "description",
+                "amount",
+                "currency",
+                "academic_year",
+                "payment_mode",
+                "installments_count",
+                "first_payment_percent",
+                "schedule_description",
+                "semester",
+                "credits",
+                "note",
+            ):
+                value = getattr(record, key, None)
+                if value is not None:
+                    fields.append(f"{key}: {str(value)[:300]}")
+            line = (
+                f"- {labels[record.program_id]} | "
+                + " | ".join(fields)
+                + f" | Source: {record.official_source_url}"
+            )
+            if total_chars + len(line) > 9000:
+                break
+            details.append(line)
+            total_chars += len(line)
+            source = {
+                "title": labels[record.program_id]
+                + " — "
+                + str(
+                    getattr(record, "title", None)
+                    or getattr(record, "label", None)
+                    or model.__name__
+                ),
+                "url": record.official_source_url,
+            }
+            if source not in sources:
+                sources.append(source)
     return "\n".join(details), sources
 
 

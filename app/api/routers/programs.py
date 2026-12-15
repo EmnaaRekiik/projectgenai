@@ -6,6 +6,11 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.catalogue_policy import (
+    public_program_conditions,
+    public_program_visible,
+    reserved_source,
+)
 from app.core.security import (
     StaffIdentity,
     require_catalogue_editor,
@@ -53,8 +58,9 @@ def list_public_programs(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
+    demo: bool = False,
 ) -> Page[ProgramOut]:
-    stmt = select(Program).where(Program.status == ProgramStatus.PUBLISHED.value)
+    stmt = select(Program).where(*public_program_conditions(demo))
     if institution_id is not None:
         stmt = stmt.where(Program.institution_id == institution_id)
     if level is not None:
@@ -71,9 +77,11 @@ def list_public_programs(
 
 
 @router.get("/{program_id}", response_model=ProgramOut, summary="Read a published programme")
-def get_public_program(program_id: uuid.UUID, db: Session = Depends(get_db)) -> Program:
+def get_public_program(
+    program_id: uuid.UUID, db: Session = Depends(get_db), demo: bool = False
+) -> Program:
     program = _program_or_404(db, program_id)
-    if program.status != ProgramStatus.PUBLISHED.value:
+    if not public_program_visible(db, program.id, demo):
         raise HTTPException(status_code=404, detail="Programme not found")
     return program
 
@@ -141,6 +149,12 @@ def create_program(
     data["official_source_url"] = (
         str(payload.official_source_url) if payload.official_source_url else None
     )
+    if not data["is_demo"] and (
+        reserved_source(data["official_source_url"]) or payload.title.startswith("[DÉMO]")
+    ):
+        raise HTTPException(
+            status_code=422, detail="Fictitious records must be created with is_demo=true"
+        )
     data["status"] = ProgramStatus.DRAFT.value
     program = Program(**data)
     db.add(program)
@@ -167,6 +181,23 @@ def patch_program(
     program = _program_or_404(db, program_id)
     require_same_institution(identity, program.institution_id)
     data = payload.model_dump(exclude_unset=True)
+    previous_evidence = program.verified_at
+    changed = any(
+        key in data
+        and (
+            str(data[key])
+            if key == "official_source_url" and data[key] is not None
+            else getattr(data[key], "value", data[key])
+        )
+        != getattr(program, key)
+        for key in ("title", "level", "duration_years", "description", "official_source_url")
+    )
+    if changed and previous_evidence is not None:
+        # Content and verification are intentionally separate operations once a record was verified.
+        data.pop("verified_at", None)
+        program.verified_at = None
+        if program.status == "PUBLISHED" or data.get("status") == ProgramStatus.PUBLISHED:
+            data["status"] = ProgramStatus.DRAFT
     required_fields = {"title", "level", "status"}
     if any(data.get(field, "untouched") is None for field in required_fields):
         raise HTTPException(status_code=422, detail="Required field cannot be null")
@@ -177,6 +208,10 @@ def patch_program(
             value = str(value)
         setattr(program, field, value)
 
+    if not program.is_demo and (
+        reserved_source(program.official_source_url) or program.title.startswith("[DÉMO]")
+    ):
+        raise HTTPException(status_code=422, detail="Fictitious records must use demo scope")
     if program.status == ProgramStatus.PUBLISHED.value:
         if not program.official_source_url or not program.verified_at:
             raise HTTPException(

@@ -20,19 +20,41 @@ def test_alembic_revision_ids_fit_the_32_character_version_column():
         )
 
 
-def test_migration_chain_is_linear_without_gaps():
-    revisions, parents = set(), []
-    for path in VERSIONS.glob("*.py"):
-        text = path.read_text(encoding="utf-8")
-        revisions.add(re.search(r'^revision = "([^"]+)"', text, re.M).group(1))
-        parents.append(re.search(r'^down_revision = (?:"([^"]+)"|None)', text, re.M).group(1))
-    assert parents.count(None) == 1, "exactly one root migration expected"
-    assert all(parent in revisions for parent in parents if parent), (
-        "a migration points to a missing parent"
-    )
-    assert len([p for p in parents if p]) == len(set(p for p in parents if p)), (
-        "branching migrations"
-    )
+def test_migration_graph_has_one_root_one_head_and_no_gaps():
+    # Branching is expected after integrating independent Sprint 2 histories.
+    # Check the entire DAG, including parent existence, cycles and a single head.
+    from alembic.script import ScriptDirectory
+
+    script = ScriptDirectory(str(VERSIONS.parent))
+    revisions = list(script.walk_revisions())
+    ids = {r.revision for r in revisions}
+    assert len(ids) == len(revisions)
+    assert len(script.get_bases()) == 1
+    assert script.get_heads() == ["0017_sprint2_merge"]
+    parents = {}
+    for r in revisions:
+        p = r.down_revision
+        parents[r.revision] = (p,) if isinstance(p, str) else tuple(p or ())
+        assert set(parents[r.revision]) <= ids
+    done, active = set(), set()
+
+    def visit(node):
+        assert node not in active, "migration cycle"
+        if node in done:
+            return
+        active.add(node)
+        for parent in parents[node]:
+            visit(parent)
+        active.remove(node)
+        done.add(node)
+
+    visit(script.get_current_head())
+    assert done == ids, "disconnected migration history"
+    assert set(parents[script.get_current_head()]) == {
+        "0012_pgvector_embeddings",
+        "0013_agent_member3",
+        "0016_interview_workflow",
+    }
 
 
 def test_constraint_and_index_names_fit_postgresql_63_character_limit():
