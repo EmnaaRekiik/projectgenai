@@ -29,6 +29,11 @@ class Tool:
 
 
 TOOLS = {
+    "ask_official_documents": Tool(
+        EmptyArgs,
+        "Answer questions about official documents, regulations, deadlines, student life or other published information. No arguments; never perform an action.",
+        "rag",
+    ),
     "search_programmes": Tool(
         SearchArgs,
         "Find programmes by title/code/domain, institution or level.",

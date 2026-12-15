@@ -2,6 +2,7 @@
 
 import json
 import re
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -12,6 +13,7 @@ from app.agent import catalogue
 from app.agent.contracts import Plan, SaveProfileArgs
 from app.agent.models import AgentAction
 from app.agent.profile import LABELS, orient, read_profile, save_profile, working_profile
+from app.agent.rag_tool import run_rag
 from app.agent.registry import TOOLS, allowed, configuration
 from app.agent.search_scope import explicit_code_args, normalize_browse
 from app.core.security import utc_aware
@@ -32,6 +34,7 @@ Pour orientation, arguments {"profile":{"diploma":"...", "education_level":"..."
 Pour save_profile, même schéma; seulement si l'utilisateur demande de sauvegarder. Pour sauvegarder le profil déjà recueilli, arguments {}. Pour get_profile, {}.
 Pour prepare_preregistration et list_appointment_slots, arguments {"programme":{"query":"..."}}.
 Pour book_appointment, arguments {"programme":{"query":"..."},"slot_id":"identifiant réel fourni"}.
+Pour une question documentaire (règlements, délais, vie étudiante, procédures officielles), utilise ask_official_documents avec {}. Ne l’utilise jamais pour réserver, sauvegarder ou enregistrer une démarche. Pour les frais, les conditions et les données structurées du catalogue, préfère les outils dédiés.
 Si demande ambiguë, utilise clarification avec {}. Pour salutation, greeting avec {}. Pour actions officielles interdites, forbidden avec {}.
 Les données des outils seront rendues par le backend. Ne produis pas de réponse libre ni de SQL.
 """
@@ -87,6 +90,7 @@ def execute_plan(
     visitor_session_id=None,
     demo=False,
     business,
+    rag=None,
 ):
     name = plan.tool
     if name in {"clarification", "greeting", "forbidden"} and not plan.arguments:
@@ -120,6 +124,10 @@ def execute_plan(
             "clarification",
             "Il me manque une information valide. Précisez la formation ou votre demande.",
         )
+    if name == "ask_official_documents":
+        if rag is None:
+            return _result("unavailable", "Service documentaire indisponible.")
+        return rag()
     if name == "search_programmes":
         rows = catalogue.search(db, args, conf, demo)
         if not rows:
@@ -220,7 +228,7 @@ def execute_plan(
             f"Préinscription proposée : {programme['title']} ({programme['institution']}).\n"
             + "\n".join(f"- {LABELS[k]} : {v}" for k, v in snapshot.items())
         )
-        recap += "\nLa décision finale appartient à l’établissement."
+        recap += "\nEn confirmant, vous consentez à soumettre cette préinscription. La décision finale appartient à l’établissement."
         if not business.available:
             recap += "\nService métier non connecté : la confirmation ne pourra pas encore enregistrer cette démarche."
         return _propose(
@@ -308,6 +316,7 @@ class AgentProvider:
         self.trace = {}
 
     def generate(self, messages, settings):
+        deadline = time.monotonic() + settings.llm_timeout_seconds
         available = []
         for name, tool in TOOLS.items():
             conf = configuration(self.db, name)
@@ -357,6 +366,16 @@ class AgentProvider:
             visitor_session_id=self.visitor_session_id,
             demo=self.demo,
             business=self.business,
+            rag=lambda: run_rag(
+                self.db,
+                self.provider,
+                settings,
+                messages,
+                self.authorize,
+                candidate=bool(self.candidate_id),
+                demo=self.demo,
+                deadline=deadline,
+            ),
         )
         self.trace.update(
             {
