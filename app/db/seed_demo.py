@@ -122,8 +122,13 @@ def seed_demo(
                 "duration_years": spec["duration_years"],
                 "description": data.DEMO_NOTE,
                 "status": "DRAFT",
+                "is_demo": True,
             },
         )
+        if not program.is_demo:
+            raise SeedError(
+                "Existing non-demo programme conflicts with demo code; refusing to reclassify it"
+            )
         if publish:
             _evidence(program, True, now)
             program.status = "PUBLISHED"
@@ -256,7 +261,7 @@ def remove_demo(session: Session) -> dict:
     """Delete demo programmes (children first: the course/specialization key is RESTRICT) and demo staff."""
     removed = {"programmes": 0, "comptes responsables": 0, "programmes conservés": 0}
     for program in session.scalars(
-        select(Program).where(Program.code.like(data.DEMO_PREFIX + "%"))
+        select(Program).where(Program.is_demo.is_(True), Program.code.like(data.DEMO_PREFIX + "%"))
     ).all():
         try:
             with session.begin_nested():

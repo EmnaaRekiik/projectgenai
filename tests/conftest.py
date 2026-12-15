@@ -20,6 +20,8 @@ from app.db.session import get_db
 from app.main import app
 from app.models import (
     AcademicProfile,
+    AgentAction,
+    AgentToolConfig,
     Appointment,
     CandidateConversation,
     CandidateEmailToken,
@@ -118,6 +120,8 @@ def test_engine():
 @pytest.fixture
 def client(test_engine):
     with test_engine.begin() as conn:
+        conn.execute(delete(AgentAction))
+        conn.execute(delete(AgentToolConfig))
         conn.execute(delete(IngestionJob))
         conn.execute(delete(DocumentChunk))
         conn.execute(delete(DocumentVersion))

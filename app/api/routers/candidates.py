@@ -150,8 +150,15 @@ def register(
         db.rollback()
         raise HTTPException(status_code=409, detail="Candidate email already registered") from exc
     db.refresh(user)
-    _issue_email_challenge(db, user, settings)
-    return _out(user)
+    try:
+        sent = _issue_email_challenge(db, user, settings)
+        delivery = "sent" if sent else "not_configured"
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        delivery = "delivery_failed"
+    result = _out(user)
+    return result.model_copy(update={"verification_delivery": delivery})
 
 
 @router.post(

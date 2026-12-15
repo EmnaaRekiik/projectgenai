@@ -214,7 +214,9 @@ def test_edit_published_program_without_reverifying_source(client, headers, draf
         headers=headers,
     )
     assert res.status_code == 200, res.text
-    assert client.get(f"/api/v1/programs/{draft['id']}").json()["title"] == "Revised publication"
+    assert res.json()["status"] == "DRAFT"
+    assert res.json()["verified_at"] is None
+    assert client.get(f"/api/v1/programs/{draft['id']}").status_code == 404
 
 
 def test_http_source_cannot_be_published(client, headers, draft):

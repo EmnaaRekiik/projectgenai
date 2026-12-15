@@ -1,3 +1,4 @@
+from app.agent.models import AgentAction, AgentOrientationState, AgentToolConfig
 from app.models.admission import Appointment, EquivalenceRequest, InterviewResult, Preregistration
 from app.models.candidate import CandidateEmailToken, CandidateSession, CandidateUser
 from app.models.candidate_data import AcademicProfile, CandidateConversation, CandidateMessage
@@ -16,6 +17,9 @@ from app.models.staff import StaffRole, StaffSession, StaffUser
 from app.models.visitor import ConversationMessage, VisitorSession
 
 __all__ = [
+    "AgentAction",
+    "AgentToolConfig",
+    "AgentOrientationState",
     "Institution",
     "Program",
     "VisitorSession",

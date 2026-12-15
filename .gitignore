@@ -1,6 +1,5 @@
 .env
 .env.*
-!.env.example
 __pycache__/
 .pytest_cache/
 .ruff_cache/
@@ -19,9 +18,10 @@ build/
 
 evaluation/models.json
 evaluation/results/
-
-evaluation/models.json
-evaluation/results/
-
 backup_*.sql
 backup_*.dump
+private_backups/
+*.dump
+node_modules/
+.vite/
+!.env.example

@@ -55,6 +55,12 @@ class AcademicProfile(Base):
     candidate_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("candidate_users.id", ondelete="CASCADE"), nullable=False
     )
+    diploma: Mapped[str | None] = mapped_column(String(120))
+    education_level: Mapped[str | None] = mapped_column(String(120))
+    field_of_study: Mapped[str | None] = mapped_column(String(120))
+    preferred_institution: Mapped[str | None] = mapped_column(String(3))
+    target_level: Mapped[str | None] = mapped_column(String(15))
+    budget_tnd: Mapped[int | None] = mapped_column(Integer)
     bac_series: Mapped[str | None] = mapped_column(String(60))
     bac_year: Mapped[int | None] = mapped_column(Integer)
     average_grade: Mapped[float | None] = mapped_column(Numeric(5, 2))  # Tunisian scale, 0-20
@@ -98,6 +104,8 @@ class CandidateConversation(Base):
     title: Mapped[str | None] = mapped_column(String(180))
     status: Mapped[str] = mapped_column(String(10), nullable=False, default="ACTIVE")
     next_message_sequence: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    chat_request_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
+    chat_lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
