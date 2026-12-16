@@ -49,3 +49,11 @@ L'image actuelle est `postgres:16-alpine`, l'image pgvector est basée sur Debia
 - [ ] Changement d'image db (compose + CI) fait dans le même commit.
 - [ ] Stockage disque d'abord, puis S3 si besoin.
 - [ ] Worker en conteneur séparé.
+
+## 8. Modèle d'embedding retenu (mesure du 7 décembre 2026)
+
+Mesure avec `scripts/compare_embeddings.py` sur 14 questions (français, arabe, derja, arabizi) : bonne réponse en première position pour
+`bge-m3` 11/14 (dimension 1024), `nomic-embed-text` 9/14 (dimension 768). Retenu : **bge-m3, `vector(1024)`**.
+Limites : jeu très petit, derja et arabizi encore fragiles (1/3 et 2/3). Licence de bge-m3 à vérifier avant usage hors projet scolaire.
+La migration `0012_pgvector_embeddings` ajoute la colonne `document_chunks.embedding` et l'index HNSW (cosinus) ; l'image `db`
+de `compose.yaml` et du service PostgreSQL de la CI passe à `pgvector/pgvector:pg16` dans le même changement.

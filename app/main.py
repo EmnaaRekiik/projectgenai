@@ -8,11 +8,14 @@ from app.api.routers import (
     catalogue_details,
     chat,
     equivalence,
+    documents,
     health,
+    ingestion,
     institutions,
     interviews,
     preregistrations,
     programs,
+    rag,
     staff,
     visitors,
 )
@@ -37,6 +40,9 @@ def create_app() -> FastAPI:
     app.include_router(programs.admin_router, prefix="/api/v1")
     app.include_router(visitors.router, prefix="/api/v1")
     app.include_router(chat.router, prefix="/api/v1")
+    app.include_router(rag.router, prefix="/api/v1")
+    app.include_router(documents.router, prefix="/api/v1")
+    app.include_router(ingestion.router, prefix="/api/v1")
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(appointments.candidate, prefix="/api/v1")
     app.include_router(appointments.staff, prefix="/api/v1")

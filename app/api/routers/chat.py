@@ -3,7 +3,6 @@
 A short-lived lease is committed before the network call so the database is not
 locked during inference. Each successful turn commits user+assistant together.
 """
-
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -12,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.routers.rag import get_optional_embedder
 from app.api.routers.visitors import _owned_active_session, _utc, visitor_token_scheme
 from app.core.config import Settings, get_settings
 from app.db.session import get_db
@@ -24,6 +24,9 @@ from app.llm.provider import (
     get_llm_client,
 )
 from app.models.visitor import ConversationMessage, VisitorSession
+from app.rag.answer import answer_question
+from app.rag.embeddings import Embedder, EmbeddingError
+from app.rag.indexing import IndexingError
 from app.schemas.visitor import MessageOut, ModelReply, UserMessageCreate
 
 router = APIRouter(prefix="/visitor/sessions", tags=["Chat IA — dialogue multi-tours"])
@@ -68,6 +71,7 @@ def chat(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
     provider: OpenAICompatibleClient = Depends(get_llm_client),
+    embedder: Embedder | None = Depends(get_optional_embedder),
 ) -> ModelReply:
     now = datetime.now(timezone.utc)
     record = _owned_active_session(session_id, db, token, for_update=True)
@@ -84,27 +88,49 @@ def chat(
     db.commit()  # release row lock BEFORE LLM inference
 
     try:
-        recent = list(
-            db.scalars(
-                select(ConversationMessage)
-                .where(ConversationMessage.session_id == session_id)
-                .order_by(ConversationMessage.sequence.desc())
-                .limit(settings.llm_context_messages + 1)
-            )
-        )
+        recent = list(db.scalars(
+            select(ConversationMessage)
+            .where(ConversationMessage.session_id == session_id)
+            .order_by(ConversationMessage.sequence.desc())
+            .limit(settings.llm_context_messages + 1)
+        ))
         history = list(reversed(recent[: settings.llm_context_messages]))
         truncated = len(recent) > settings.llm_context_messages
         catalogue, sources = verified_programme_context(db)
-        messages, budget_truncated = compose_prompt(history, payload.content, catalogue)
-        truncated = truncated or budget_truncated
-        db.rollback()  # don't pin DB connection while calling the model
-
-        try:
-            result: GeneratedReply = provider.generate(messages, settings)
-        except LLMUpstreamTimeout as exc:
-            raise HTTPException(status_code=504, detail="Language model timed out") from exc
-        except LLMUpstreamError as exc:
-            raise HTTPException(status_code=502, detail="Language model unavailable") from exc
+        reply_sources: list[dict] | None = None
+        grounded: bool | None = None
+        result: GeneratedReply | None = None
+        if embedder is not None:
+            # Sourced answer from published documents. Falls back to the plain orientation chat when the model was
+            # not called (no relevant passage) or when the embedding service is down; a refusal by the model stays a refusal.
+            try:
+                rag = answer_question(db, embedder, provider, settings, payload.content, history)
+            except LLMUpstreamTimeout as exc:
+                raise HTTPException(status_code=504, detail="Language model timed out") from exc
+            except LLMUpstreamError as exc:
+                raise HTTPException(status_code=502, detail="Language model unavailable") from exc
+            except (EmbeddingError, IndexingError):
+                db.rollback()
+                rag = None
+            if rag is not None and rag.model is not None:
+                result = GeneratedReply(content=rag.answer, model=rag.model)
+                grounded = rag.grounded
+                truncated = truncated or rag.truncated_history
+                reply_sources = [
+                    {"index": r.index, "document_id": str(r.document_id), "title": r.title,
+                     "version_number": r.version_number, "page_number": r.page_number,
+                     "section_title": r.section_title, "excerpt": r.excerpt, "score": r.score, "cited": r.cited}
+                    for r in rag.sources] if rag.grounded else None
+        if result is None:
+            messages, budget_truncated = compose_prompt(history, payload.content, catalogue)
+            truncated = truncated or budget_truncated
+            db.rollback()  # don't pin DB connection while calling the model
+            try:
+                result = provider.generate(messages, settings)
+            except LLMUpstreamTimeout as exc:
+                raise HTTPException(status_code=504, detail="Language model timed out") from exc
+            except LLMUpstreamError as exc:
+                raise HTTPException(status_code=502, detail="Language model unavailable") from exc
         # Test doubles and custom model providers must respect the same output constraints.
         if not isinstance(result.content, str) or not result.content.strip():
             raise HTTPException(status_code=502, detail="Language model returned no text")
@@ -114,24 +140,19 @@ def chat(
         db.expire_all()  # discard pre-inference cached session state
         record = _owned_active_session(session_id, db, token, for_update=True)
         if record.chat_request_id != lease_id or (
-            record.chat_lease_until is None
-            or _utc(record.chat_lease_until) <= datetime.now(timezone.utc)
+            record.chat_lease_until is None or _utc(record.chat_lease_until) <= datetime.now(timezone.utc)
         ):
             raise HTTPException(status_code=409, detail="Chat lease expired; retry the request")
         if record.next_message_sequence + 1 > settings.visitor_max_messages:
             raise HTTPException(status_code=409, detail="Message limit reached")
 
         user_msg = ConversationMessage(
-            session_id=session_id,
-            role="user",
-            sequence=record.next_message_sequence,
+            session_id=session_id, role="user", sequence=record.next_message_sequence,
             content=payload.content,
         )
         assistant_msg = ConversationMessage(
-            session_id=session_id,
-            role="assistant",
-            sequence=record.next_message_sequence + 1,
-            content=result.content.strip(),
+            session_id=session_id, role="assistant", sequence=record.next_message_sequence + 1,
+            content=result.content.strip(), sources=reply_sources,
         )
         db.add_all([user_msg, assistant_msg])
         record.next_message_sequence += 2
@@ -147,6 +168,7 @@ def chat(
             assistant_message=MessageOut.model_validate(assistant_msg),
             model=result.model,
             truncated_history=truncated,
+            grounded=grounded,
             catalogue_sources=sources,
         )
     except IntegrityError as exc:

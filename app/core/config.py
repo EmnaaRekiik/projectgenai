@@ -1,5 +1,4 @@
 """Validated PostgreSQL runtime configuration; no SQLite fallback."""
-
 from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlparse
@@ -43,6 +42,21 @@ class Settings(BaseSettings):
     llm_max_response_chars: int = Field(default=8000, ge=500, le=16000)
     candidate_documents_dir: str = "var/candidate-documents"
     candidate_document_max_bytes: int = Field(default=10_485_760, ge=1024, le=26_214_400)
+    # RAG (Sprint 2). Embeddings are served by Ollama; when unset the URL is derived from LLM_BASE_URL.
+    embedding_base_url: str | None = None
+    embedding_model: str = "bge-m3"
+    embedding_timeout_seconds: int = Field(default=60, ge=5, le=300)
+    rag_max_passages: int = Field(default=3, ge=1, le=10)
+    rag_min_score: float = Field(default=0.30, ge=0.0, le=1.0)
+    rag_in_chat: bool = False  # True: the stored chat answers from published documents, with stored references
+    rag_rewrite_arabizi: bool = True  # one extra model call: French translation of arabizi questions, for search only
+    # Documents (Sprint 2, SA-41/42): files are stored on disk, outside the database.
+    document_storage_dir: str = "storage/documents"
+    document_max_bytes: int = Field(default=20 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
+    # Ingestion worker (SA-49)
+    worker_poll_seconds: int = Field(default=5, ge=1, le=300)
+    worker_lease_seconds: int = Field(default=600, ge=30, le=3600)  # a job not finished by then is taken over
+    worker_retry_delay_seconds: int = Field(default=30, ge=1, le=3600)  # multiplied by the attempt number
 
     @field_validator("database_url")
     @classmethod
@@ -78,11 +92,7 @@ class Settings(BaseSettings):
         if parsed.scheme not in ("http", "https") or not parsed.netloc:
             raise ValueError("LLM_BASE_URL must be an HTTP(S) URL")
         if parsed.scheme == "http" and parsed.hostname not in {
-            "localhost",
-            "127.0.0.1",
-            "host.docker.internal",
-            "ollama",
-            "::1",
+            "localhost", "127.0.0.1", "host.docker.internal", "ollama", "::1"
         }:
             raise ValueError("Remote LLM endpoints must use HTTPS")
         return value.rstrip("/")

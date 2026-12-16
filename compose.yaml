@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
@@ -49,6 +49,17 @@ services:
       LLM_CONTEXT_MESSAGES: ${LLM_CONTEXT_MESSAGES:-12}
       CANDIDATE_DOCUMENTS_DIR: /var/lib/smartcampus/candidate-documents
       CANDIDATE_DOCUMENT_MAX_BYTES: ${CANDIDATE_DOCUMENT_MAX_BYTES:-10485760}
+      # Answers from published documents (RAG). Off by default: set RAG_IN_CHAT=true in .env to enable.
+      RAG_IN_CHAT: ${RAG_IN_CHAT:-false}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+      EMBEDDING_TIMEOUT_SECONDS: ${EMBEDDING_TIMEOUT_SECONDS:-60}
+      RAG_MAX_PASSAGES: ${RAG_MAX_PASSAGES:-3}
+      RAG_MIN_SCORE: ${RAG_MIN_SCORE:-0.30}
+      RAG_REWRITE_ARABIZI: ${RAG_REWRITE_ARABIZI:-true}
+      DOCUMENT_STORAGE_DIR: /service/storage/documents
+    volumes:
+      - document_files:/service/storage/documents
     ports:
       - "127.0.0.1:8001:8000"
     volumes:
@@ -80,6 +91,32 @@ services:
       db:
         condition: service_healthy
 
+  ingestion-worker:
+    image: smartcampus-ai-api:local
+    restart: unless-stopped
+    command: ["python", "-m", "app.documents.worker"]
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+      EMBEDDING_TIMEOUT_SECONDS: ${EMBEDDING_TIMEOUT_SECONDS:-60}
+      DOCUMENT_STORAGE_DIR: /service/storage/documents
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-5}
+      WORKER_LEASE_SECONDS: ${WORKER_LEASE_SECONDS:-600}
+    volumes:
+      - document_files:/service/storage/documents
+    depends_on:
+      api:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   candidate_documents:
+  document_files:

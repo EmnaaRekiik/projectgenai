@@ -1,0 +1,20 @@
+.admin__main { max-width: 1280px; width: 100%; box-sizing: border-box; }
+.admin__main h1 { margin: 0 0 20px; }
+.panel, .toolbar { display: grid; gap: 14px; margin-bottom: 20px; }
+.panel { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; }
+.toolbar { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.panel label { display: grid; gap: 6px; font-size: .85rem; font-weight: 600; min-width: 0; }
+.panel input, .panel select, .toolbar input, .toolbar select {
+  width: 100%; min-width: 0; height: 42px; box-sizing: border-box; padding: 0 12px;
+  font: inherit; font-weight: 400; color: var(--c-text); background: var(--c-surface);
+  border: 1px solid var(--c-border); border-radius: 10px;
+}
+.panel input[type="file"] { padding: 7px; }
+.panel input::file-selector-button { font: inherit; margin-right: 10px; border: 0; border-radius: 6px; padding: 3px 10px; background: var(--c-primary-soft); }
+.panel :focus-visible, .toolbar :focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+.panel .btn { height: 42px; }
+.admin__main .table-wrap { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); }
+.admin__main .table th, .admin__main .table td { padding: 12px 14px; vertical-align: middle; }
+.admin__main .table tbody tr:last-child td { border-bottom: 0; }
+.admin__main .table td .btn { margin: 2px 6px 2px 0; padding: 6px 12px; }
+.admin__main .table small { overflow-wrap: anywhere; }
