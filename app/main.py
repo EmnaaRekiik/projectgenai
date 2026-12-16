@@ -6,7 +6,9 @@ from app.api.routers import (
     candidates,
     catalogue_details,
     chat,
+    documents,
     health,
+    ingestion,
     institutions,
     programs,
     rag,
@@ -34,6 +36,8 @@ def create_app() -> FastAPI:
     app.include_router(visitors.router, prefix="/api/v1")
     app.include_router(chat.router, prefix="/api/v1")
     app.include_router(rag.router, prefix="/api/v1")
+    app.include_router(documents.router, prefix="/api/v1")
+    app.include_router(ingestion.router, prefix="/api/v1")
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(staff.router, prefix="/api/v1")
     app.include_router(catalogue_details.public, prefix="/api/v1")

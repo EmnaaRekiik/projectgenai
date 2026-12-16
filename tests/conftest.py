@@ -212,3 +212,30 @@ def draft(client, headers, institution):
     )
     assert response.status_code == 201, response.text
     return response.json()
+
+
+@pytest.fixture
+def storage(tmp_path):
+    """Document files go to a temporary folder, never to the real storage."""
+    from app.api.routers.documents import get_storage
+    from app.documents.storage import LocalFileStorage
+
+    store = LocalFileStorage(tmp_path)
+    app.dependency_overrides[get_storage] = lambda: store
+    return store
+
+
+@pytest.fixture
+def make(client, headers, institution, storage):
+    """Create a document (a real PDF with the section ADMISSION); published unless publish=False."""
+    from tests.helpers_documents import pdf
+
+    def create(data=None, publish=True):
+        data = data or pdf("ADMISSION", "Le dossier doit etre depose avant le 30 juin pour la licence.")
+        document = client.post("/api/v1/admin/documents", data={"title": "Brochure", "institution_id": institution["id"]},
+                               files={"file": ("b.pdf", data)}, headers=headers).json()
+        if publish:
+            client.post(f"/api/v1/admin/documents/{document['id']}/publish", headers=headers)
+        return document
+
+    return create
