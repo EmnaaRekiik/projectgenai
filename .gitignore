@@ -25,3 +25,6 @@ evaluation/results/
 
 backup_*.sql
 backup_*.dump
+
+# Uploaded official documents (SA-42): never commit them
+storage/

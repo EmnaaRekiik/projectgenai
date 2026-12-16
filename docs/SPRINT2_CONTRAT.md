@@ -76,3 +76,47 @@ Ne pas y mettre de données personnelles réelles.
 - [x] Image PostgreSQL pgvector dans `compose.yaml` et la CI, changée dans le même commit que la migration 0012.
 - [ ] Documents de test communs (§5) : Emna dépose les 3 fichiers dans `evaluation/rag/` ; A les ajoute au corpus d'évaluation.
 - [ ] Date à laquelle des documents réels `PUBLISHED` seront disponibles (condition pour l'évaluation SA-58 sur contenu réel).
+
+## 7. Ajout du 16 décembre : API documents (SA-41/42/48) et règle de changement de version
+
+Routes sous `/api/v1/admin/documents` (voir `app/api/routers/documents.py`) : ajout, liste, lecture, modification,
+nouvelle version, publication (`/publish`), retrait (`/unpublish`), suppression logique (`DELETE`), téléchargement.
+Chaque changement enregistre une tâche `ingestion_jobs` (`app/documents/jobs.py`) : publication = `ADD`,
+nouvelle version d'un document publié = `UPDATE`, retrait ou suppression = `DELETE`. Une même tâche active n'est jamais doublée.
+
+**Règle à valider avec A** : la nouvelle version d'un document **publié** est enregistrée avec `is_current = false`.
+Le visiteur continue donc à voir l'ancienne version. Le worker (SA-49), dans **une seule transaction**, appelle
+`replace_version_passages(...)` puis met `is_current = true` sur la nouvelle version et `false` sur l'ancienne.
+Ainsi aucune période sans réponse et aucun doublon. Pour un document encore brouillon, la nouvelle version est courante tout de suite.
+
+## 8. Worker d'ingestion (SA-49), ajouté le 16 décembre
+
+`python -m app.documents.worker`, conteneur séparé `ingestion-worker` dans `compose.yaml` (comme recommandé en §6).
+L'API et le worker partagent le volume `document_files` (fichiers téléversés).
+
+- **Une transaction par tâche** : passages, bascule de version et état de la tâche sont validés ensemble. Un échec ne laisse rien à moitié.
+- **L'état réel du document décide** : un `ADD` pour un document dépublié entre-temps est `CANCELLED` ; un `DELETE` pour un document republié aussi.
+- **Verrou** : `FOR UPDATE SKIP LOCKED` ; une tâche réservée porte un bail (`WORKER_LEASE_SECONDS`, 600 s). Si le worker meurt, la tâche est reprise ; après `max_attempts` reprises elle passe `FAILED`.
+- **Échecs** : fichier illisible (scan, protégé, abîmé) = `FAILED` tout de suite avec la raison. Panne temporaire (Ollama) = `PENDING` avec attente croissante (`WORKER_RETRY_DELAY_SECONDS` x tentative), puis `FAILED` avec la raison à la dernière tentative.
+- **Suivi** : `GET /admin/documents/{id}/ingestion` (en attente, en cours, terminé, échoué, tentatives, erreur).
+- Reste pour SA-50 : relance manuelle d'une tâche échouée et vérification de cohérence de l'index.
+
+## 9. Relances et vérification de cohérence (SA-50), ajouté le 16 décembre
+
+Routes sous `/api/v1/admin/ingestion` :
+
+| Route | Rôle | Effet |
+|---|---|---|
+| `GET /jobs?status=FAILED` | lecture | Liste des tâches par état (échouées par défaut), limitée à l'établissement du responsable |
+| `POST /jobs/{id}/retry` | édition | Remet **la même tâche** en `PENDING` (tentatives à 0, erreur effacée) : aucune seconde ligne, donc aucun doublon. 409 si la tâche n'est pas `FAILED` ou si une tâche identique est déjà active |
+| `GET /consistency` | lecture | Compare documents publiés et index |
+| `POST /repair` | édition | Enregistre une tâche `ADD`/`UPDATE`/`DELETE` par problème trouvé. Le worker les exécute avec ses garanties habituelles. Répéter l'appel n'ajoute rien |
+
+Problèmes détectés (`app/documents/consistency.py`) :
+
+- `MISSING_PASSAGES` : document publié dont la version courante n'a aucun passage (et aucune tâche en attente). Le détail donne la dernière erreur connue.
+- `INCOMPLETE_EMBEDDINGS` : des passages sans vecteur.
+- `STALE_VERSION_PASSAGES` : passages d'une ancienne version.
+- `ORPHAN_PASSAGES` : passages d'un document brouillon, retiré ou supprimé.
+
+Un écart **attendu** (tâche en attente ou en cours) n'est pas signalé comme une erreur. La vérification ne modifie jamais l'index elle-même.

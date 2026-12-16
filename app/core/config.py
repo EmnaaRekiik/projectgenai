@@ -46,7 +46,15 @@ class Settings(BaseSettings):
     embedding_timeout_seconds: int = Field(default=60, ge=5, le=300)
     rag_max_passages: int = Field(default=3, ge=1, le=10)
     rag_min_score: float = Field(default=0.30, ge=0.0, le=1.0)
+    rag_in_chat: bool = False  # True: the stored chat answers from published documents, with stored references
     rag_rewrite_arabizi: bool = True  # one extra model call: French translation of arabizi questions, for search only
+    # Documents (Sprint 2, SA-41/42): files are stored on disk, outside the database.
+    document_storage_dir: str = "storage/documents"
+    document_max_bytes: int = Field(default=20 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
+    # Ingestion worker (SA-49)
+    worker_poll_seconds: int = Field(default=5, ge=1, le=300)
+    worker_lease_seconds: int = Field(default=600, ge=30, le=3600)  # a job not finished by then is taken over
+    worker_retry_delay_seconds: int = Field(default=30, ge=1, le=3600)  # multiplied by the attempt number
 
     @field_validator("database_url")
     @classmethod
