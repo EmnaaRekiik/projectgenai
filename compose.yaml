@@ -47,6 +47,8 @@ services:
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-45}
       LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-500}
       LLM_CONTEXT_MESSAGES: ${LLM_CONTEXT_MESSAGES:-12}
+      CANDIDATE_DOCUMENTS_DIR: /var/lib/smartcampus/candidate-documents
+      CANDIDATE_DOCUMENT_MAX_BYTES: ${CANDIDATE_DOCUMENT_MAX_BYTES:-10485760}
       # Answers from published documents (RAG). Off by default: set RAG_IN_CHAT=true in .env to enable.
       RAG_IN_CHAT: ${RAG_IN_CHAT:-false}
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
@@ -60,6 +62,8 @@ services:
       - document_files:/service/storage/documents
     ports:
       - "127.0.0.1:8001:8000"
+    volumes:
+      - candidate_documents:/var/lib/smartcampus/candidate-documents
     depends_on:
       db:
         condition: service_healthy
@@ -114,4 +118,5 @@ services:
 
 volumes:
   postgres_data:
+  candidate_documents:
   document_files:

@@ -1,4 +1,5 @@
 from app.models.admission import Appointment, EquivalenceRequest, InterviewResult, Preregistration
+from app.models.appointment_slot import AppointmentSlot
 from app.models.candidate import CandidateEmailToken, CandidateSession, CandidateUser
 from app.models.candidate_data import AcademicProfile, CandidateConversation, CandidateMessage
 from app.models.catalogue_detail import (
@@ -9,7 +10,13 @@ from app.models.catalogue_detail import (
     ProgramTuition,
 )
 from app.models.document import Document, DocumentChunk, DocumentVersion, IngestionJob
+from app.models.equivalence import (
+    EquivalenceComparisonReport,
+    EquivalenceDocument,
+    EquivalenceSubject,
+)
 from app.models.institution import Institution
+from app.models.interview_question import InterviewAnswer, InterviewQuestion
 from app.models.program import Program
 from app.models.rate_limit import RateLimitBucket
 from app.models.staff import StaffRole, StaffSession, StaffUser
@@ -24,6 +31,9 @@ __all__ = [
     "StaffSession",
     "StaffRole",
     "Appointment",
+    "AppointmentSlot",
+    "InterviewQuestion",
+    "InterviewAnswer",
     "EquivalenceRequest",
     "InterviewResult",
     "Preregistration",
@@ -42,5 +52,8 @@ __all__ = [
     "DocumentChunk",
     "DocumentVersion",
     "IngestionJob",
+    "EquivalenceDocument",
+    "EquivalenceSubject",
+    "EquivalenceComparisonReport",
     "RateLimitBucket",
 ]

@@ -2,7 +2,7 @@
 
 This project is the FastAPI/PostgreSQL backend for the IIT/ISB SmartCampus AI orientation project. It preserves the existing working Qwen/Ollama conversation integration while adding the previously missing academic catalogue, candidate authentication and scheduled retention features.
 
-**This is not the complete agentic application.** Frontend, authoritative institutional content, RAG, speech, preinscription, QCM and appointments remain other phases. Candidate verification emails require separate working SMTP credentials.
+**This is not the complete agentic application.** Frontend, full RAG and speech remain other phases. The backend now includes candidate preregistration, equivalence intake and indicative comparison, staff-managed appointment slots, and a programme-specific interview/QCM workflow. Official equivalence and interview decisions remain human-owned. Candidate verification emails require separate working SMTP credentials.
 
 ## Delivered functionality
 
