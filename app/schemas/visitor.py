@@ -1,10 +1,11 @@
 """Public contracts for anonymous visitor sessions and messages."""
-
 import uuid
 from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.schemas.rag import SourceOut
 
 
 class VisitorSessionOut(BaseModel):
@@ -43,6 +44,8 @@ class MessageOut(BaseModel):
     role: Literal["user", "assistant"]
     content: str
     created_at: datetime
+    sources: list[SourceOut] | None = Field(
+        default=None, description="Documents used for a sourced answer (cited=true when the text points to them)")
 
 
 class MessagePage(BaseModel):
@@ -70,6 +73,8 @@ class ModelReply(BaseModel):
     assistant_message: MessageOut
     model: str
     truncated_history: bool
+    grounded: bool | None = Field(
+        default=None, description="Sourced chat only: False when the model found nothing usable in the documents")
     catalogue_sources: list[dict[str, str]] = Field(
         default_factory=list,
         description="Verified catalogue references supplied to the model; not proof the reply cites them",

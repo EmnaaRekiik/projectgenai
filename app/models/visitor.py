@@ -3,11 +3,11 @@
 Session tokens are returned once and never written to the database in plaintext.
 The application does not record IP addresses or user agents in this module.
 """
-
 import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -44,9 +44,7 @@ class VisitorSession(Base):
         DateTime(timezone=True), nullable=True
     )
     messages: Mapped[list["ConversationMessage"]] = relationship(
-        back_populates="session",
-        cascade="all, delete-orphan",
-        order_by="ConversationMessage.sequence",
+        back_populates="session", cascade="all, delete-orphan", order_by="ConversationMessage.sequence"
     )
 
 
@@ -66,6 +64,8 @@ class ConversationMessage(Base):
     sequence: Mapped[int] = mapped_column(Integer, nullable=False)
     role: Mapped[str] = mapped_column(String(12), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
+    # Document references of a sourced assistant answer (list of dicts, see app/schemas/rag.SourceOut); NULL otherwise.
+    sources: Mapped[list | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
