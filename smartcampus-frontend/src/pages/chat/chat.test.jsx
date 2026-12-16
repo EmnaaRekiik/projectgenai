@@ -19,6 +19,15 @@ const reply = (id, q, a, extra = {}) => ({
 });
 const storeSession = (id = "s1") =>
   localStorage.setItem("smartcampus.visitor.session", JSON.stringify({ id, token: `tok-${id}`, expires_at: future() }));
+// Passage documentaire tel que le renvoie le serveur dans assistant_message.sources (schéma SourceOut).
+const ragSource = (index, extra = {}) => ({
+  index, document_id: `00000000-0000-0000-0000-00000000000${index}`, title: `Document ${index}`, version_number: 1,
+  page_number: null, section_title: null, excerpt: `Extrait ${index}`, score: 0.8, cited: true, ...extra,
+});
+const sourcedReply = (answer, sources) => reply("s1", "Question", answer, {
+  assistant_message: { ...msg("a-sourced", 2, "assistant", answer), sources },
+  grounded: true,
+});
 
 beforeEach(() => { sessionStorage.clear(); localStorage.clear(); });
 const type = async (text) => {
@@ -94,6 +103,104 @@ describe("Chat : démarrage", () => {
     await user.click(await screen.findByRole("button", { name: /Quelles formations proposez-vous/ }));
     expect(await screen.findByText("Voici nos formations.")).toBeTruthy();
     expect(calls.filter((c) => c.key === "POST /visitor/sessions").length).toBe(1);
+  });
+});
+
+describe("Chat : citations des réponses sourcées", () => {
+  const openChat = async (chatBody) => {
+    mockApi({
+      "POST /visitor/sessions": () => ({ status: 201, body: sessionOut() }),
+      "POST /visitor/sessions/s1/chat": () => ({ status: 201, body: chatBody }),
+    });
+    go("/assistant");
+    render(<App />);
+    const user = await type("Question");
+    await user.keyboard("{Enter}");
+    return user;
+  };
+
+  it("affiche les passages de assistant_message.sources avec version, page, section et état cité / non cité", async () => {
+    await openChat(sourcedReply("Les frais sont de 1500 TND [1].", [
+      ragSource(1, { title: "Grille des frais", version_number: 3, page_number: 2, section_title: "Frais de scolarité", excerpt: "Frais annuels : 1500 TND." }),
+      ragSource(2, { title: "Règlement d'admission", cited: false, excerpt: "Dossier à déposer avant juillet." }),
+    ]));
+
+    expect(await screen.findByText(/Sources de la réponse \(2\)/)).toBeTruthy();
+    expect(screen.getByText(/1 citée dans le texte/)).toBeTruthy();
+    expect(screen.getByText("Grille des frais")).toBeTruthy();
+    expect(screen.getByText("version 3, page 2, section « Frais de scolarité »")).toBeTruthy();
+    expect(screen.getByText("Frais annuels : 1500 TND.")).toBeTruthy();
+    expect(screen.getByText("Citée dans la réponse")).toBeTruthy();
+    expect(screen.getByText("Consultée, non citée dans le texte")).toBeTruthy();
+    // pas de page ni de section : seule la version est indiquée
+    expect(screen.getByText("version 1")).toBeTruthy();
+  });
+
+  it("un clic sur [n] dans le texte ouvre la liste et met le focus sur la source correspondante", async () => {
+    const user = await openChat(sourcedReply("Frais : 1500 TND [1]. Délai : juillet [2].", [
+      ragSource(1, { title: "Grille des frais" }),
+      ragSource(2, { title: "Règlement d'admission" }),
+    ]));
+
+    const marker = await screen.findByRole("button", { name: "Voir la source 2" });
+    const details = document.querySelector("details.cites");
+    expect(details.open).toBe(false);
+    await user.click(marker);
+    expect(details.open).toBe(true);
+    const item = document.getElementById("a-sourced-src-2");
+    expect(document.activeElement).toBe(item);
+    expect(item.className).toContain("cite--focus");
+    expect(document.getElementById("a-sourced-src-1").className).not.toContain("cite--focus");
+  });
+
+  it("laisse en texte simple un [n] sans source associée (numéro inventé par le modèle)", async () => {
+    await openChat(sourcedReply("Voir [1] et aussi [7].", [ragSource(1)]));
+    await screen.findByRole("button", { name: "Voir la source 1" });
+    expect(screen.queryByRole("button", { name: "Voir la source 7" })).toBeNull();
+    expect(screen.getByText(/et aussi \[7\]\./)).toBeTruthy();
+  });
+
+  it("n'interprète jamais le titre ou l'extrait comme du HTML", async () => {
+    await openChat(sourcedReply("Réponse [1].", [
+      ragSource(1, { title: "<img src=x onerror=alert(1)>", excerpt: "<script>alert(1)</script>" }),
+    ]));
+    expect(await screen.findByText("<img src=x onerror=alert(1)>")).toBeTruthy();
+    expect(screen.getByText("<script>alert(1)</script>")).toBeTruthy();
+    expect(document.querySelector(".cites img, .cites script")).toBeNull();
+  });
+
+  it("affiche aussi les sources quand l'historique est rechargé depuis le serveur", async () => {
+    storeSession();
+    mockApi({
+      "GET /visitor/sessions/s1/messages": () => ({
+        body: {
+          items: [
+            msg("1", 1, "user", "Quels frais ?"),
+            { ...msg("2", 2, "assistant", "1500 TND [1]."), sources: [ragSource(1, { title: "Grille des frais" })] },
+          ],
+          total: 2, limit: 100, offset: 0,
+        },
+      }),
+    });
+    go("/assistant");
+    render(<App />);
+    expect(await screen.findByText(/Sources de la réponse \(1\)/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Voir la source 1" })).toBeTruthy();
+  });
+
+  it("n'affiche rien pour une réponse sans sources (null ou absent) ni pour un message utilisateur", async () => {
+    await openChat(reply("s1", "Question", "Réponse d'orientation [1]", {
+      assistant_message: { ...msg("a-plain", 2, "assistant", "Réponse d'orientation [1]"), sources: null },
+    }));
+    expect(await screen.findByText("Réponse d'orientation [1]")).toBeTruthy();
+    expect(screen.queryByText(/Sources de la réponse/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Voir la source/ })).toBeNull();
+  });
+
+  it("ignore les entrées de sources invalides sans casser l'affichage", async () => {
+    await openChat(sourcedReply("Réponse [1].", [null, { title: "sans index" }, ragSource(1, { title: "Valide" })]));
+    expect(await screen.findByText(/Sources de la réponse \(1\)/)).toBeTruthy();
+    expect(screen.getByText("Valide")).toBeTruthy();
   });
 });
 

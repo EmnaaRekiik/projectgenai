@@ -11,9 +11,12 @@ export const CLIENT_TIMEOUT_MS = CHAT_TIMEOUT_MS;
 let seq = 0;
 const uid = () => `local-${Date.now()}-${++seq}`;
 
+// `sources` : passages cités d'une réponse sourcée (null pour un message utilisateur ou une réponse d'orientation).
+// Passer par ici garantit qu'ils sont aussi affichés quand l'historique est rechargé depuis le serveur.
 const fromServer = (m) => ({
   key: m.id, id: m.id, sequence: m.sequence, role: m.role,
   content: m.content, created_at: m.created_at, status: "ok",
+  sources: Array.isArray(m.sources) ? m.sources : [],
 });
 
 // useState + ref synchronisée : évite les valeurs périmées dans les fonctions asynchrones.
@@ -130,7 +133,7 @@ export function useVisitorChat() {
         fromServer(reply.user_message),
         {
           ...fromServer(reply.assistant_message),
-          meta: { sources: reply.catalogue_sources ?? [], model: reply.model, truncated: reply.truncated_history },
+          meta: { catalogueSources: reply.catalogue_sources ?? [], model: reply.model, truncated: reply.truncated_history },
         },
       ]);
     } catch (error) {

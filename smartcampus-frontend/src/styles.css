@@ -269,6 +269,22 @@ a { color: var(--c-primary); }
 .bubble__sources { margin-top: 8px; font-size: 0.85rem; }
 .bubble__sources summary { cursor: pointer; color: var(--c-primary-dark); font-weight: 600; }
 .bubble__sources ul { margin: 6px 0 0; padding-left: 18px; }
+/* Citations d'une réponse sourcée : marqueurs [n] dans le texte + liste des passages utilisés */
+.cite-ref { font: inherit; font-size: 0.78em; font-weight: 700; line-height: 1; vertical-align: super; padding: 1px 3px; margin: 0 1px; border: 0; border-radius: 4px; background: none; color: var(--c-primary-dark); cursor: pointer; }
+.cite-ref:hover { background: var(--c-primary-soft); text-decoration: underline; }
+.cite-ref:focus-visible, .cite:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+.cites__count { font-weight: 400; color: var(--c-muted); }
+.cites__list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cite { padding: 8px 10px; border: 1px solid var(--c-border); border-inline-start: 3px solid var(--c-border); border-radius: 8px; background: #f7f9fd; transition: background 0.15s; }
+.cite--used { border-inline-start-color: var(--c-primary); }
+.cite--focus { background: var(--c-primary-soft); }
+.cite p { margin: 0; }
+.cite__head { display: flex; gap: 8px; align-items: baseline; }
+.cite__num { flex: none; font-weight: 700; color: var(--c-primary-dark); }
+.cite__title { overflow-wrap: anywhere; }
+.cite__where, .cite__status { font-size: 0.78rem; color: var(--c-muted); }
+.cite__excerpt { margin: 6px 0 0; padding: 0; font-size: 0.82rem; color: var(--c-text); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .cite { transition: none; } }
 .bubble--typing { display: inline-flex; align-items: center; gap: 10px; color: var(--c-muted); font-size: 0.9rem; }
 .bubble--typing small { display: block; }
 .dots { display: inline-flex; gap: 4px; }

@@ -49,14 +49,15 @@ export const AUTH_EXPIRED_EVENT = "smartcampus:auth-expired";
 export async function request(path, { method = "GET", query, body, auth, visitorToken, signal, expire401 = true } = {}) {
   const headers = { Accept: "application/json", ...authHeaders(auth, visitorToken) };
   if (auth !== "visitor" && visitorToken) headers["X-Visitor-Token"] = visitorToken;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const form = body instanceof FormData; // le navigateur fixe la frontière multipart
+  if (body !== undefined && !form) headers["Content-Type"] = "application/json";
 
   let response;
   try {
     response = await fetch(buildUrl(path, query), {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: form ? body : body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     });
   } catch (err) {

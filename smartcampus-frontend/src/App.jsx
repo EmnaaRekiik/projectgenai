@@ -18,8 +18,9 @@ import RegisterPage from "./pages/candidate/RegisterPage";
 import VerifyEmailPage from "./pages/candidate/VerifyEmailPage";
 import StaffLogin from "./pages/StaffLogin";
 import StaffDashboard from "./pages/StaffDashboard";
+import { Documents, Ingestion, Staff } from "./pages/admin/Admin";
 import ConnectionCheck from "./pages/ConnectionCheck";
-import ComingSoon from "./pages/ComingSoon";
+import Formations from "./pages/admin/Formations";
 import ChatPage from "./pages/chat/ChatPage";
 import CatalogPage from "./pages/catalogue/CatalogPage";
 import ProgramDetailPage from "./pages/catalogue/ProgramDetailPage";
@@ -60,10 +61,12 @@ export default function App() {
               <Route element={<StaffLayout />}>
                 <Route index element={<StaffDashboard />} />
                 <Route element={<RequireStaff allow={CATALOGUE_READERS} />}>
-                  <Route path="formations" element={<ComingSoon title="Formations (admin)" part={6} />} />
+                  <Route path="formations" element={<Formations />} />
+                  <Route path="documents" element={<Documents />} />
+                  <Route path="ingestion" element={<Ingestion />} />
                 </Route>
                 <Route element={<RequireStaff allow={STAFF_MANAGERS} />}>
-                  <Route path="comptes" element={<ComingSoon title="Comptes staff" part={6} />} />
+                  <Route path="comptes" element={<Staff />} />
                 </Route>
               </Route>
             </Route>

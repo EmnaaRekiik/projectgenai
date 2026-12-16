@@ -27,13 +27,23 @@ from app.schemas.rag import AskRequest, AskResponse, SourceOut
 router = APIRouter(prefix="/visitor/sessions", tags=["Réponses sourcées (RAG)"])
 
 
+def _embedding_base(settings: Settings) -> str:
+    base = (settings.embedding_base_url or (settings.llm_base_url or "")).rstrip("/")
+    return base[:-3] if base.endswith("/v1") else base
+
+
 def get_embedder(settings: Settings = Depends(get_settings)) -> Embedder:
-    base = settings.embedding_base_url or (settings.llm_base_url or "")
-    base = base.rstrip("/")
-    if base.endswith("/v1"):
-        base = base[:-3]
+    base = _embedding_base(settings)
     if not base:
         raise HTTPException(status_code=503, detail="Embedding service is not configured on the server")
+    return OllamaEmbedder(base, settings.embedding_model, timeout_seconds=settings.embedding_timeout_seconds)
+
+
+def get_optional_embedder(settings: Settings = Depends(get_settings)) -> Embedder | None:
+    """For the stored chat: None (plain chat) unless sourced answers are enabled and an embedding service is set."""
+    base = _embedding_base(settings)
+    if not settings.rag_in_chat or not base:
+        return None
     return OllamaEmbedder(base, settings.embedding_model, timeout_seconds=settings.embedding_timeout_seconds)
 
 

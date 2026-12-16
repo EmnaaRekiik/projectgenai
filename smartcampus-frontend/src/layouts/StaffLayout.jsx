@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useStaffAuth } from "../auth/StaffAuth";
+import "../pages/admin/admin.css";
 import { can, ROLE_LABELS } from "../lib/permissions";
 
 export default function StaffLayout() {
@@ -9,6 +10,7 @@ export default function StaffLayout() {
   // Le menu est construit à partir des droits réels du rôle (miroir de la matrice backend).
   const items = [{ to: "/admin", label: "Tableau de bord", end: true }];
   if (can.readCatalogue(user)) items.push({ to: "/admin/formations", label: "Formations" });
+  if (can.readCatalogue(user)) items.push({ to: "/admin/documents", label: "Documents" }, { to: "/admin/ingestion", label: "Ingestion" });
   if (can.manageStaff(user)) items.push({ to: "/admin/comptes", label: "Comptes staff" });
 
   async function handleLogout() {

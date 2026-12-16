@@ -1,4 +1,5 @@
 import { useStaffAuth } from "../auth/StaffAuth";
+import { Stats } from "./admin/Admin";
 import { can, ROLE_LABELS } from "../lib/permissions";
 
 export default function StaffDashboard() {
@@ -6,6 +7,7 @@ export default function StaffDashboard() {
   return (
     <>
       <h1>Bienvenue, {user.display_name}</h1>
+      <Stats />
       <div className="card">
         <dl className="kv">
           <dt>Rôle</dt><dd>{ROLE_LABELS[user.role] ?? user.role}</dd>

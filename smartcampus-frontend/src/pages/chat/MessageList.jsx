@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArchMark } from "../../components/ui";
 import { formatTime, safeHttpsUrl } from "../../lib/format";
+import { CitationList, normalizeSources, renderLineWithCitations } from "./Citations";
 
+// Références du catalogue officiel transmises au modèle (réponse d'orientation, sans passage documentaire).
 function Sources({ meta }) {
   if (!meta) return null;
-  const sources = (meta.sources ?? []).filter((s) => safeHttpsUrl(s.url));
+  const sources = (meta.catalogueSources ?? []).filter((s) => safeHttpsUrl(s.url));
   return (
     <>
       {meta.truncated && (
@@ -32,6 +34,15 @@ function Sources({ meta }) {
 
 function Bubble({ message, onRetry }) {
   const mine = message.role === "user";
+  // Citations d'une réponse sourcée : message.sources (= assistant_message.sources côté API).
+  const sources = useMemo(() => (mine ? [] : normalizeSources(message.sources)), [mine, message.sources]);
+  const knownIndexes = useMemo(() => new Set(sources.map((s) => s.index)), [sources]);
+  const [citesOpen, setCitesOpen] = useState(false);
+  const [citeFocus, setCiteFocus] = useState(null);
+  const openSource = (index) => {
+    setCitesOpen(true);
+    setCiteFocus({ index, nonce: Date.now() });
+  };
   return (
     <li className={`bubble-row ${mine ? "bubble-row--me" : "bubble-row--bot"}`}>
       {!mine && <span className="chat__avatar" aria-hidden="true"><ArchMark size={18} /></span>}
@@ -40,7 +51,9 @@ function Bubble({ message, onRetry }) {
         {/* dir="auto" par ligne : une réponse peut mêler arabe (droite à gauche) et français. Texte brut, jamais de HTML. */}
         <p className="bubble__text">
           {message.content.split("\n").map((line, i) => (
-            <span key={i} dir="auto" className="bubble__line">{line || "\u00a0"}</span>
+            <span key={i} dir="auto" className="bubble__line">
+              {mine ? (line || "\u00a0") : renderLineWithCitations(line, knownIndexes, openSource)}
+            </span>
           ))}
         </p>
         {message.status === "sending" && <p className="bubble__status">Envoi…</p>}
@@ -51,6 +64,15 @@ function Bubble({ message, onRetry }) {
           </p>
         )}
         {message.status === "ok" && <time className="bubble__time">{formatTime(message.created_at)}</time>}
+        {!mine && (
+          <CitationList
+            sources={sources}
+            idPrefix={message.key}
+            open={citesOpen}
+            onToggle={setCitesOpen}
+            focus={citeFocus}
+          />
+        )}
         {!mine && <Sources meta={message.meta} />}
       </div>
     </li>
